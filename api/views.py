@@ -1,11 +1,15 @@
-from django.shortcuts import render
-from rest_framework.views import APIView
-from rest_framework.response import Response
+from rest_framework import generics
+from rest_framework.parsers import MultiPartParser, FormParser
 from .models import Document
 from .serializers import DocumentSerializer
 
-class DocumentListView(APIView):
-    def get(self, request):
-        documents = Document.objects.filter(owner=request.user)
-        serializer = DocumentSerializer(documents, many=True)
-        return Response(serializer.data)
+
+class DocumentListView(generics.ListCreateAPIView):
+    serializer_class = DocumentSerializer
+    parser_classes = [MultiPartParser, FormParser]
+
+    def get_queryset(self):
+        return Document.objects.filter(owner=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
