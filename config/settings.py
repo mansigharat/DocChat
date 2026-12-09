@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'api',
     'rest_framework',
     'django_filters',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -164,6 +165,11 @@ REST_FRAMEWORK = {
     'rest_framework.filters.SearchFilter',
     'rest_framework.filters.OrderingFilter',
 ],
+'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
-
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'DocChat API',
+    'DESCRIPTION': 'Document Intelligence API',
+    'VERSION': '1.0.0',
+}
