@@ -1,4 +1,3 @@
-
 from rest_framework.test import APITestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework import status
@@ -43,6 +42,7 @@ class DocumentAPITests(APITestCase):
             )
         )
 
+    # Test 1: Unauthenticated access
     def test_unauthenticated_user_cannot_access_documents(self):
         response = self.client.get('/api/documents/')
 
@@ -51,6 +51,7 @@ class DocumentAPITests(APITestCase):
             status.HTTP_403_FORBIDDEN
         )
 
+    # Test 2: User can only see their own documents
     def test_user_can_only_see_own_documents(self):
         self.client.force_authenticate(user=self.user_a)
 
@@ -66,18 +67,16 @@ class DocumentAPITests(APITestCase):
         self.assertIn(self.document_a.id, returned_ids)
         self.assertNotIn(self.document_b.id, returned_ids)
 
+    # Test 3: Document creation assigns correct owner
     def test_create_document_assigns_logged_in_user_as_owner(self):
-        # Authenticate as User A
         self.client.force_authenticate(user=self.user_a)
 
-        # Create a fake uploaded file
         file = SimpleUploadedFile(
             'new_document.pdf',
             b'Test PDF content',
             content_type='application/pdf'
         )
 
-        # Send POST request
         response = self.client.post(
             '/api/documents/',
             {
@@ -87,14 +86,83 @@ class DocumentAPITests(APITestCase):
             format='multipart'
         )
 
-        # Check response status
         self.assertEqual(
             response.status_code,
             status.HTTP_201_CREATED
         )
 
-        # Check document owner
         self.assertEqual(
             response.data['owner'],
             self.user_a.id
+        )
+
+    # Test 4: User cannot access another user's document
+    def test_user_cannot_access_another_users_document(self):
+        self.client.force_authenticate(user=self.user_a)
+
+        response = self.client.get(
+            f'/api/documents/{self.document_b.id}/'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
+
+    def test_user_can_update_own_document(self):
+        self.client.force_authenticate(user=self.user_a)
+        data = {
+            'title': 'Updated User A Document'
+        }
+        response = self.client.patch(
+    f'/api/documents/{self.document_a.id}/',
+    data
+)
+        self.assertEqual(
+    response.status_code,
+    status.HTTP_200_OK
+)
+
+    def test_user_cannot_update_another_users_document(self):
+        self.client.force_authenticate(user=self.user_a)
+
+        response = self.client.patch(
+            f'/api/documents/{self.document_b.id}/',
+            {'title': 'Hacked Document'}
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
+    def test_user_can_delete_own_document(self):
+        self.client.force_authenticate(user=self.user_a)
+
+        response = self.client.delete(
+            f'/api/documents/{self.document_a.id}/'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_204_NO_CONTENT
+        )
+
+        self.assertFalse(
+            Document.objects.filter(id=self.document_a.id).exists()
+        )
+
+    def test_user_cannot_delete_another_users_document(self):
+        self.client.force_authenticate(user=self.user_a)
+
+        response = self.client.delete(
+            f'/api/documents/{self.document_b.id}/'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
+
+        self.assertTrue(
+            Document.objects.filter(id=self.document_b.id).exists()
         )
