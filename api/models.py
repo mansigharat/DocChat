@@ -36,6 +36,8 @@ class Document(models.Model):
     created_at = models.DateTimeField(auto_now_add = True) #Automatically records creation time
     updated_at = models.DateTimeField(auto_now = True) #Automatically updates modification time on save
 
+
+    extracted_text = models.TextField(blank=True, default='')
     class Meta:
         constraints = [
             models.UniqueConstraint(

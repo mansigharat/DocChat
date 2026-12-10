@@ -173,3 +173,30 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'Document Intelligence API',
     'VERSION': '1.0.0',
 }
+
+# Celery Configuration
+CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
+
+CELERY_RESULT_BACKEND = 'redis://127.0.0.1:6379/0'
+
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+
+
+"""
+Setting	Meaning
+CELERY_BROKER_URL	Where Celery sends tasks
+CELERY_RESULT_BACKEND	Where task results are stored
+CELERY_ACCEPT_CONTENT	Accept JSON messages
+CELERY_TASK_SERIALIZER	Convert tasks into JSON
+CELERY_RESULT_SERIALIZER	Convert results into JSON
+
+
+What does redis://127.0.0.1:6379/0 mean?
+- redis:// = Use Redis.
+- 127.0.0.1 = Redis is running on your computer.
+- 6379 = Redis port.
+- /0 = Redis database number 0.
+
+"""
