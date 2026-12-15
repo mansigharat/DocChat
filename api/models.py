@@ -37,6 +37,10 @@ class Document(models.Model):
     updated_at = models.DateTimeField(auto_now = True) #Automatically updates modification time on save
 
     extracted_text = models.TextField(blank=True, default='')
+    summary = models.JSONField(default=dict, blank=True)
+    summary_status = models.CharField(max_length=20,default="pending")
+
+    summary_error = models.TextField(blank=True, null=True)
 
 
     class Meta:

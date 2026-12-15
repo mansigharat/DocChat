@@ -37,7 +37,7 @@ class DocumentSerializer(serializers.ModelSerializer):
     def validate_title(self,value):
         request= self.context.get('request')
 
-        if request and Document.object.filter(
+        if request and Document.objects.filter(
             owner = request.user,
             title=value
         ).exists():

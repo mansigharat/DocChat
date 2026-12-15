@@ -1,8 +1,10 @@
-from celery import shared_task # Makes function a Celery task
+
+from celery import shared_task
 from pypdf import PdfReader
 from django.core.exceptions import ObjectDoesNotExist
 
 from .models import Document
+from .llm_service import summarize_document
 
 
 @shared_task
@@ -38,3 +40,49 @@ def process_document(document_id):
             status=Document.Status.FAILED
         )
         raise e
+
+
+@shared_task
+def summarize_document_task(document_id):
+
+    document = Document.objects.get(id=document_id)
+
+    try:
+        text = document.extracted_text
+
+        if not text or not text.strip():
+            raise ValueError("Document text is empty")
+
+        document.summary_status = "processing"
+        document.summary_error = ""
+
+        document.save(
+            update_fields=["summary_status", "summary_error"]
+        )
+
+        result = summarize_document(text)
+
+        document.summary = result.model_dump()
+        document.summary_status = "completed"
+        document.summary_error = ""
+
+        document.save(
+            update_fields=[
+                "summary",
+                "summary_status",
+                "summary_error"
+            ]
+        )
+
+        return "Summary generated successfully"
+
+    except Exception as e:
+
+        document.summary_status = "failed"
+        document.summary_error = str(e)
+
+        document.save(
+            update_fields=["summary_status", "summary_error"]
+        )
+
+        raise RuntimeError(f"Summarization failed: {e}") from e
