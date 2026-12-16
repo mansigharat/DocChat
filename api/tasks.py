@@ -1,8 +1,6 @@
-
 from celery import shared_task
 from pypdf import PdfReader
 from django.core.exceptions import ObjectDoesNotExist
-
 from .models import Document
 from .llm_service import summarize_document
 

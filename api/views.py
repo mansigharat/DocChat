@@ -1,18 +1,11 @@
-from rest_framework import generics
+from django.db import transaction
+from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from django.db import transaction
+from rest_framework.response import Response
 from .models import Document
-from .serializers import *
-from .tasks import process_document
-
-from rest_framework.permissions import BasePermission
-
-
-class IsDocumentOwner(BasePermission):
-
-    def has_object_permission(self, request, view, obj):
-        return obj.owner == request.user
+from .serializers import DocumentSerializer, RegistrationSerializer
+from .tasks import process_document, summarize_document_task
 
 
 class DocumentListView(generics.ListCreateAPIView):
@@ -33,6 +26,7 @@ class DocumentListView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         document = serializer.save(owner=self.request.user)
+
         transaction.on_commit(
             lambda: process_document.delay(document.id)
         )
@@ -44,6 +38,48 @@ class DocumentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return Document.objects.filter(owner=self.request.user)
+
+
+class SummarizeDocumentView(generics.GenericAPIView):
+    serializer_class = DocumentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Document.objects.filter(owner=self.request.user)
+
+    def get(self, request, *args, **kwargs):
+        document = self.get_object()
+
+        return Response({
+            "summary": document.summary,
+            "summary_status": document.summary_status,
+            "summary_error": document.summary_error
+        })
+
+    def post(self, request, *args, **kwargs):
+        document = self.get_object()
+
+        if document.summary_status == Document.SummaryStatus.PROCESSING:
+            return Response(
+                {"message": "Summarization is already in progress."},
+                status=status.HTTP_409_CONFLICT
+            )
+
+        document.summary_status = Document.SummaryStatus.PROCESSING
+        document.summary_error = ""
+
+        document.save(
+            update_fields=["summary_status", "summary_error"]
+        )
+
+        transaction.on_commit(
+            lambda: summarize_document_task.delay(document.id)
+        )
+
+        return Response(
+            {"message": "Summarization started successfully."},
+            status=status.HTTP_202_ACCEPTED
+        )
 
 
 class RegistrationView(generics.CreateAPIView):

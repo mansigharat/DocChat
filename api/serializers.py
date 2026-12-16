@@ -1,8 +1,10 @@
-from rest_framework import serializers
-from .models import Document,User
 import os
+from rest_framework import serializers
+from .models import Document, User
+
 
 class DocumentSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Document
 
@@ -14,18 +16,23 @@ class DocumentSerializer(serializers.ModelSerializer):
             'status',
             'created_at',
             'updated_at',
+            'extracted_text',
+            'summary',
+            'summary_status',
+            'summary_error',
         )
 
     def validate_file(self, value):
 
         allowed_extensions = ['.pdf', '.txt', '.docx']
         extension = os.path.splitext(value.name)[1].lower()
-                
+
         if extension not in allowed_extensions:
-                    raise serializers.ValidationError(
-                        "Unsupported file type. Upload PDF, TXT or DOCX."
-                    )
-        max_size = 10 * 1024 * 1024  
+            raise serializers.ValidationError(
+                "Unsupported file type. Upload PDF, TXT or DOCX."
+            )
+
+        max_size = 10 * 1024 * 1024
 
         if value.size > max_size:
             raise serializers.ValidationError(
@@ -34,23 +41,22 @@ class DocumentSerializer(serializers.ModelSerializer):
 
         return value
 
-    def validate_title(self,value):
-        request= self.context.get('request')
+    def validate_title(self, value):
+        request = self.context.get('request')
 
         if request and Document.objects.filter(
-            owner = request.user,
+            owner=request.user,
             title=value
         ).exists():
             raise serializers.ValidationError(
-                 "You already have a document with this title."
+                "You already have a document with this title."
             )
-        
+
         return value
 
-    
-        
 
 class RegistrationSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = User
 
@@ -61,7 +67,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         )
 
         extra_kwargs = {
-        "password": {"write_only": True}
+            "password": {"write_only": True}
         }
 
     def create(self, validated_data):
