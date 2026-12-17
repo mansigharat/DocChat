@@ -23,6 +23,7 @@ def process_document(document_id):
 
         document.extracted_text = extracted_text
         document.status = Document.Status.READY
+        
 
         document.save(
             update_fields=['extracted_text', 'status', 'updated_at']
