@@ -3,6 +3,7 @@ from pypdf import PdfReader
 from django.core.exceptions import ObjectDoesNotExist
 from .models import Document
 from .llm_service import summarize_document
+from api.ingestion import ingest_document
 
 
 @shared_task
@@ -22,14 +23,15 @@ def process_document(document_id):
             extracted_text += page.extract_text() or ""
 
         document.extracted_text = extracted_text
+        document.save(update_fields=['extracted_text', 'updated_at'])
+
+        # Chunk text and generate embeddings
+        total_chunks = ingest_document(document)
+
         document.status = Document.Status.READY
-        
+        document.save(update_fields=['status', 'updated_at'])
 
-        document.save(
-            update_fields=['extracted_text', 'status', 'updated_at']
-        )
-
-        return f"Document {document_id} processed successfully."
+        return f"Document {document_id} processed successfully. Created {total_chunks} chunks."
 
     except Document.DoesNotExist:
         return f"Document {document_id} does not exist."
@@ -39,6 +41,7 @@ def process_document(document_id):
             status=Document.Status.FAILED
         )
         raise e
+
 
 
 @shared_task
