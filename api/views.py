@@ -4,9 +4,9 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from .models import Document
-from .serializers import DocumentSerializer, RegistrationSerializer
+from .serializers import DocumentSerializer, RegistrationSerializer, AskDocumentSerializer,RAGResponseSerializer
 from .tasks import process_document, summarize_document_task
-
+from .rag import ask_document
 
 class DocumentListView(generics.ListCreateAPIView):
     serializer_class = DocumentSerializer
@@ -85,3 +85,46 @@ class SummarizeDocumentView(generics.GenericAPIView):
 class RegistrationView(generics.CreateAPIView):
     serializer_class = RegistrationSerializer
     permission_classes = [AllowAny]
+
+
+
+class AskDocumentView(generics.GenericAPIView):
+    serializer_class = AskDocumentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Document.objects.filter(owner=self.request.user)
+
+    def post(self, request, *args, **kwargs):
+        document = self.get_object()
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        if document.status != Document.Status.READY:
+            return Response(
+                {"error": "Document is not ready for questions."},
+                status=status.HTTP_409_CONFLICT
+            )
+
+        try:
+            result = ask_document(
+                question=serializer.validated_data["question"],
+                document=document,
+                top_k=serializer.validated_data["top_k"]
+            )
+
+            response_serializer = RAGResponseSerializer(data=result)
+            response_serializer.is_valid(raise_exception=True)
+
+            return Response(
+                response_serializer.validated_data,
+                status=status.HTTP_200_OK
+            )
+
+        except Exception:
+            return Response(
+                {"error": "Unable to generate an answer. Please try again."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+

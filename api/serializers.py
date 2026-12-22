@@ -54,6 +54,26 @@ class DocumentSerializer(serializers.ModelSerializer):
 
         return value
 
+class AskDocumentSerializer(serializers.Serializer):
+    question = serializers.CharField(
+        required=True,
+        max_length=2000
+    )
+
+    top_k = serializers.IntegerField(
+        required=False,
+        default=3,
+        min_value=1,
+        max_value=10
+    )
+
+
+class RAGResponseSerializer(serializers.Serializer):
+    answer = serializers.CharField()
+
+    sources = serializers.ListField(
+        child=serializers.DictField()
+    )
 
 class RegistrationSerializer(serializers.ModelSerializer):
 

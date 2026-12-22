@@ -7,8 +7,6 @@ from dotenv import load_dotenv
 from groq import Groq
 from pydantic import BaseModel, ValidationError
 
-
-# Load environment variables from project root
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 MODEL = "openai/gpt-oss-120b"
@@ -77,9 +75,49 @@ def summarize_document(text: str) -> DocumentSummary:
         raise ValueError(f"Invalid summary response: {e}") from e
 
 
-if __name__ == "__main__":
-    print(
-        summarize_document(
-            "Artificial intelligence helps machines learn from data."
+def generate_rag_answer(question: str, context: str) -> str:
+
+    api_key = os.getenv("GROQ_API_KEY")
+
+    if not api_key:
+        raise ValueError("GROQ_API_KEY is missing")
+
+    if not context or not context.strip():
+        raise ValueError("Retrieved context cannot be empty")
+
+    client = Groq(api_key=api_key)
+
+    system_prompt = """
+    You are a helpful RAG assistant.
+
+    Answer the user's question using ONLY the provided context.
+
+    Rules:
+    - Do not invent information.
+    - If the answer is not present in the context,
+      say "The provided documents do not contain this information."
+    - Give clear and concise answers.
+    """
+
+    user_prompt = f"""
+    Context:
+    {context}
+
+    Question:
+    {question}
+    """
+
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
+            timeout=30
         )
-    )
+
+        return response.choices[0].message.content.strip()
+
+    except Exception as e:
+        raise RuntimeError(f"Groq API error: {e}") from e

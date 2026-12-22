@@ -1,8 +1,7 @@
-
 from django.db import models
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
-
+from pgvector.django import VectorField
 
 class User(AbstractUser):
     pass
@@ -78,3 +77,30 @@ class Document(models.Model):
                 name='doc_owner_created_idx'
             )
         ]
+
+class Chunk(models.Model):
+
+    document = models.ForeignKey(
+        Document,
+        on_delete=models.CASCADE,
+        related_name='chunks'
+    )
+
+    content = models.TextField()
+    chunk_index = models.PositiveIntegerField()
+    embedding = VectorField(dimensions=384)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['chunk_index']
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['document', 'chunk_index'],
+                name='unique_chunk_per_document'
+            )
+        ]
+
+    def __str__(self):
+        return f"Chunk {self.chunk_index} - Document {self.document_id}"
+
