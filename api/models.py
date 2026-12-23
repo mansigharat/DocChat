@@ -90,7 +90,10 @@ class Chunk(models.Model):
     chunk_index = models.PositiveIntegerField()
     embedding = VectorField(dimensions=384)
     created_at = models.DateTimeField(auto_now_add=True)
-
+    page_number = models.PositiveIntegerField(
+    null=True,
+    blank=True
+)
     class Meta:
         ordering = ['chunk_index']
 

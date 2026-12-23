@@ -3,37 +3,45 @@ from api.chunking import chunk_text
 from api.embeddings import generate_embeddings
 
 
-def ingest_document(document):
+def ingest_document(document, page_texts):
 
-    text = document.extracted_text
+    chunk_data = []
 
-    if not text:
-        raise ValueError("Document has no extracted text.")
+    for page_number, page_text in enumerate(page_texts, start=1):
 
-    # 1. Split text into chunks
-    chunks = chunk_text(text)
+        if not page_text.strip():
+            continue
 
-    # 2. Generate embeddings
-    embeddings = generate_embeddings(chunks)
+        chunks = chunk_text(page_text)
 
-    # 3. Delete old chunks before re-ingestion
+        for content in chunks:
+            chunk_data.append({
+                "content": content,
+                "page_number": page_number
+            })
+
+    if not chunk_data:
+        raise ValueError("Document has no extractable text.")
+
+    texts = [item["content"] for item in chunk_data]
+    embeddings = generate_embeddings(texts)
+
     Chunk.objects.filter(document=document).delete()
 
-    # 4. Prepare database records
     chunk_objects = []
 
-    for index, (content, embedding) in enumerate(zip(chunks, embeddings)):
-
+    for index, (item, embedding) in enumerate(zip(chunk_data, embeddings)):
+        
         chunk_objects.append(
             Chunk(
                 document=document,
-                content=content,
+                content=item["content"],
                 chunk_index=index,
+                page_number=item["page_number"],
                 embedding=embedding
             )
         )
 
-    # 5. Save all chunks
     Chunk.objects.bulk_create(chunk_objects)
 
     return len(chunk_objects)

@@ -4,7 +4,6 @@ from api.llm_service import generate_rag_answer
 
 def ask_document(question: str, document=None, top_k=3):
 
-    # 1. Retrieve relevant chunks
     chunks = retrieve_chunks(
         query=question,
         document=document,
@@ -17,26 +16,24 @@ def ask_document(question: str, document=None, top_k=3):
             "sources": []
         }
 
-    # 2. Combine retrieved content
     context = "\n\n".join(
         chunk.content for chunk in chunks
     )
 
-    # 3. Generate answer using Groq
     answer = generate_rag_answer(
         question=question,
         context=context
     )
 
-    # 4. Return answer and source information
     sources = [
-        {
-            "document_id": chunk.document_id,
-            "chunk_index": chunk.chunk_index,
-            "content": chunk.content
-        }
-        for chunk in chunks
-    ]
+    {
+        "document_id": chunk.document_id,
+        "document_title": chunk.document.title,
+        "page_number": chunk.page_number,
+        "content": chunk.content
+    }
+    for chunk in chunks
+]
 
     return {
         "answer": answer,

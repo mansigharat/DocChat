@@ -5,28 +5,25 @@ from .models import Document
 from .llm_service import summarize_document
 from api.ingestion import ingest_document
 
-
 @shared_task
 def process_document(document_id):
-
     try:
         document = Document.objects.get(id=document_id)
-
         document.status = Document.Status.PROCESSING
         document.save(update_fields=['status'])
 
         reader = PdfReader(document.file.path)
 
-        extracted_text = ""
-
+        page_texts = []
         for page in reader.pages:
-            extracted_text += page.extract_text() or ""
+            page_texts.append(page.extract_text() or "")
+
+        extracted_text = "\n".join(page_texts)
 
         document.extracted_text = extracted_text
         document.save(update_fields=['extracted_text', 'updated_at'])
 
-        # Chunk text and generate embeddings
-        total_chunks = ingest_document(document)
+        total_chunks = ingest_document(document, page_texts)
 
         document.status = Document.Status.READY
         document.save(update_fields=['status', 'updated_at'])
@@ -41,7 +38,6 @@ def process_document(document_id):
             status=Document.Status.FAILED
         )
         raise e
-
 
 
 @shared_task

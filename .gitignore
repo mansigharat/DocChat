@@ -1,11 +1,11 @@
+```gitignore
 # Python
 venv/
-env/
 .venv/
 __pycache__/
 *.py[cod]
 
-# Environment Variables
+# Environment variables
 .env
 .env.*
 !.env.example
@@ -13,18 +13,19 @@ __pycache__/
 # Django
 db.sqlite3
 media/
-staticfiles/
 
 # IDE
 .vscode/
-.idea/
 
-# Project Notes
+# Project-specific files
 Questions.md
 agent.md
 
-# Frontend (Vite + React)
-frontend/node_modules/
+# Node.js dependencies (all folders)
+node_modules/
+**/node_modules/
+
+# Frontend build files
 frontend/dist/
 frontend/dist-ssr/
 frontend/*.local
@@ -38,12 +39,3 @@ pnpm-debug.log*
 
 # OS
 .DS_Store
-Thumbs.db
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Temporary Files
-tempCodeRunnerFile.py
