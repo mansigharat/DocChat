@@ -1,19 +1,33 @@
-def chunk_text(text, chunk_size=500, overlap=100):
+from api.embeddings import model
+
+
+def chunk_text(text, chunk_size=200, overlap=30):
 
     if not text:
         return []
 
-    words = text.split()
+    encoding = model.tokenizer(
+        text,
+        add_special_tokens=False,
+        return_offsets_mapping=True
+    )
+
+    offsets = encoding["offset_mapping"]
 
     chunks = []
     start = 0
 
-    while start < len(words):
+    while start < len(offsets):
 
-        end = start + chunk_size
+        end = min(start + chunk_size, len(offsets))
 
-        chunk = " ".join(words[start:end])
-        chunks.append(chunk)
+        char_start = offsets[start][0]
+        char_end = offsets[end - 1][1]
+
+        chunk = text[char_start:char_end].strip()
+
+        if chunk:
+            chunks.append(chunk)
 
         start += chunk_size - overlap
 

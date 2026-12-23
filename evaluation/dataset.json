@@ -1,0 +1,361 @@
+[
+    {
+        "question": "What is Django ORM?",
+        "ground_truth": "Django ORM stands for Object Relational Mapper. It lets you work with the database using Python classes and objects instead of raw SQL.",
+        "relevant_pages": [
+            3
+        ]
+    },
+    {
+        "question": "How do Django models map to database concepts?",
+        "ground_truth": "A model class maps to a table, a model field to a column, and a model instance to a row. A QuerySet is the result of a SELECT query, and the manager (objects) is the gateway to run queries.",
+        "relevant_pages": [
+            3
+        ]
+    },
+    {
+        "question": "Why should you use the Django ORM?",
+        "ground_truth": "It offers database independence, protection against SQL injection through parameterized queries, less boilerplate, and schema changes tracked through migrations.",
+        "relevant_pages": [
+            3
+        ]
+    },
+    {
+        "question": "What is the basic workflow for using Django ORM?",
+        "ground_truth": "Define a model in models.py, run makemigrations, run migrate, then query with the ORM. The Django shell can be used to experiment.",
+        "relevant_pages": [
+            3
+        ]
+    },
+    {
+        "question": "Which field type should be used for money, and why?",
+        "ground_truth": "DecimalField should be used for money because it stores exact decimals, whereas FloatField stores approximate decimals.",
+        "relevant_pages": [
+            4
+        ]
+    },
+    {
+        "question": "What is the difference between CharField and TextField?",
+        "ground_truth": "CharField is for short text and needs max_length. TextField is for long text.",
+        "relevant_pages": [
+            4
+        ]
+    },
+    {
+        "question": "What is the difference between null=True and blank=True?",
+        "ground_truth": "null=True stores NULL at the database level. blank=True allows an empty value at the validation level. For text fields, blank=True alone is preferred.",
+        "relevant_pages": [
+            4,
+            5
+        ]
+    },
+    {
+        "question": "What are the on_delete options?",
+        "ground_truth": "on_delete defines what happens when the referenced row is deleted. Options are CASCADE, PROTECT, SET_NULL, SET_DEFAULT and DO_NOTHING.",
+        "relevant_pages": [
+            5
+        ]
+    },
+    {
+        "question": "How can a field be restricted to a set of values?",
+        "ground_truth": "Use the choices option, for example with a models.TextChoices class.",
+        "relevant_pages": [
+            4,
+            5
+        ]
+    },
+    {
+        "question": "What is the difference between makemigrations and migrate?",
+        "ground_truth": "makemigrations creates migration files from model changes. migrate applies pending migrations to the database.",
+        "relevant_pages": [
+            5
+        ]
+    },
+    {
+        "question": "How can you view the SQL of a migration?",
+        "ground_truth": "Run python manage.py sqlmigrate <app_label> <migration_number>.",
+        "relevant_pages": [
+            5
+        ]
+    },
+    {
+        "question": "Should you edit an applied migration that others have run?",
+        "ground_truth": "No. Create a new migration instead, and commit migration files to version control.",
+        "relevant_pages": [
+            5
+        ]
+    },
+    {
+        "question": "What is the difference between create() and save()?",
+        "ground_truth": "Model.objects.create() builds and inserts an object in one step. You can also instantiate a model and call save(), which performs the INSERT at that point.",
+        "relevant_pages": [
+            5,
+            6
+        ]
+    },
+    {
+        "question": "What are the limitations of bulk_create()?",
+        "ground_truth": "bulk_create() does not call save() or send pre_save and post_save signals. Many-to-many relations must be added afterwards.",
+        "relevant_pages": [
+            6
+        ]
+    },
+    {
+        "question": "What is the difference between get_or_create() and update_or_create()?",
+        "ground_truth": "get_or_create() fetches an object or creates it if missing. update_or_create() updates the object if it exists, otherwise creates it. Both return the object and a created flag.",
+        "relevant_pages": [
+            6
+        ]
+    },
+    {
+        "question": "What is a QuerySet?",
+        "ground_truth": "A QuerySet represents a collection of objects from the database, built by chaining methods on a manager such as Model.objects.",
+        "relevant_pages": [
+            6
+        ]
+    },
+    {
+        "question": "What is the difference between get(), filter() and exclude()?",
+        "ground_truth": "get() returns exactly one object, else raises an error. filter() returns objects matching the condition. exclude() returns objects that do not match.",
+        "relevant_pages": [
+            6
+        ]
+    },
+    {
+        "question": "Which exceptions can get() raise?",
+        "ground_truth": "It raises Model.DoesNotExist when nothing matches and Model.MultipleObjectsReturned when more than one object matches.",
+        "relevant_pages": [
+            6
+        ]
+    },
+    {
+        "question": "How are multiple conditions in one filter() combined?",
+        "ground_truth": "They are combined with AND.",
+        "relevant_pages": [
+            7
+        ]
+    },
+    {
+        "question": "How do you order a QuerySet in descending order?",
+        "ground_truth": "Use order_by() with a minus sign before the field name, such as order_by('-price').",
+        "relevant_pages": [
+            7
+        ]
+    },
+    {
+        "question": "How does slicing work, and is negative indexing supported?",
+        "ground_truth": "Slicing translates to LIMIT and OFFSET. Negative indexing is not supported; use last() or reverse the ordering.",
+        "relevant_pages": [
+            7
+        ]
+    },
+    {
+        "question": "What is the difference between values(), values_list(), only() and defer()?",
+        "ground_truth": "values() returns dictionaries, values_list() returns tuples (or single values with flat=True), only() loads just the named columns, and defer() loads all except the named ones.",
+        "relevant_pages": [
+            7
+        ]
+    },
+    {
+        "question": "What does it mean that QuerySets are lazy?",
+        "ground_truth": "Building a QuerySet does not hit the database. The query runs when it is evaluated, such as by iteration, list(), len(), bool() or printing. Iterating the same QuerySet again reuses the cache.",
+        "relevant_pages": [
+            7
+        ]
+    },
+    {
+        "question": "What are field lookups?",
+        "ground_truth": "Lookups are written as field__lookup=value and translate into SQL WHERE conditions, such as icontains, in, gte, range and isnull.",
+        "relevant_pages": [
+            7,
+            8
+        ]
+    },
+    {
+        "question": "How do you filter across relationships?",
+        "ground_truth": "Use double underscores, for example Book.objects.filter(author__name__icontains='Austen').",
+        "relevant_pages": [
+            8
+        ]
+    },
+    {
+        "question": "What are Q objects?",
+        "ground_truth": "Q objects build complex conditions with OR (|), AND (&) and NOT (~).",
+        "relevant_pages": [
+            8
+        ]
+    },
+    {
+        "question": "What are F expressions and why are they useful?",
+        "ground_truth": "F() refers to a database column, so comparisons and updates happen inside the database, avoiding race conditions and extra queries.",
+        "relevant_pages": [
+            8
+        ]
+    },
+    {
+        "question": "Why call refresh_from_db() after saving an F expression?",
+        "ground_truth": "It reloads the object so you can see the real value calculated by the database.",
+        "relevant_pages": [
+            8,
+            9
+        ]
+    },
+    {
+        "question": "How does QuerySet.update() differ from save()?",
+        "ground_truth": "update() changes many rows in a single query and does not call save(). save() saves one object and can be limited with update_fields.",
+        "relevant_pages": [
+            9
+        ]
+    },
+    {
+        "question": "What happens when an Author is deleted with on_delete=CASCADE?",
+        "ground_truth": "All of that author's books are deleted too. Use PROTECT or SET_NULL if that is not wanted.",
+        "relevant_pages": [
+            9
+        ]
+    },
+    {
+        "question": "How do you access reverse ForeignKey objects?",
+        "ground_truth": "Use the related_name, such as author.books.all(). Without related_name the default is <model>_set.",
+        "relevant_pages": [
+            9
+        ]
+    },
+    {
+        "question": "How do you manage ManyToMany relations?",
+        "ground_truth": "Use add(), remove(), set() and clear() on the related manager.",
+        "relevant_pages": [
+            9
+        ]
+    },
+    {
+        "question": "What is a OneToOneField?",
+        "ground_truth": "It defines a one-to-one relationship. Reverse access returns a single object, such as author.profile.",
+        "relevant_pages": [
+            10
+        ]
+    },
+    {
+        "question": "What is a through model?",
+        "ground_truth": "It is a custom intermediate model for a ManyToMany relationship that stores extra data, such as an enrollment date or grade.",
+        "relevant_pages": [
+            10
+        ]
+    },
+    {
+        "question": "What is the N+1 query problem?",
+        "ground_truth": "One query fetches the list, then one more query runs for each object when its related data is accessed in a loop.",
+        "relevant_pages": [
+            10
+        ]
+    },
+    {
+        "question": "What is the difference between select_related() and prefetch_related()?",
+        "ground_truth": "select_related() uses a SQL JOIN in one query for ForeignKey and OneToOne. prefetch_related() runs separate queries joined in Python, for ManyToMany and reverse ForeignKey.",
+        "relevant_pages": [
+            10,
+            11
+        ]
+    },
+    {
+        "question": "What is a Prefetch object used for?",
+        "ground_truth": "It customises prefetching, for example by filtering the related QuerySet and storing results in an attribute using to_attr.",
+        "relevant_pages": [
+            10
+        ]
+    },
+    {
+        "question": "What is the difference between aggregate() and annotate()?",
+        "ground_truth": "aggregate() returns one summary dictionary for the whole QuerySet. annotate() adds a computed value to every object.",
+        "relevant_pages": [
+            11
+        ]
+    },
+    {
+        "question": "How do you perform GROUP BY in Django ORM?",
+        "ground_truth": "Use values() followed by annotate().",
+        "relevant_pages": [
+            11
+        ]
+    },
+    {
+        "question": "How does the order of filter() and annotate() matter?",
+        "ground_truth": "filter() before annotate() limits the rows being counted. filter() after annotate() filters on the computed result.",
+        "relevant_pages": [
+            11
+        ]
+    },
+    {
+        "question": "How are Case and When used?",
+        "ground_truth": "They express conditional logic in a query, such as labelling books Budget, Standard or Premium by price.",
+        "relevant_pages": [
+            12
+        ]
+    },
+    {
+        "question": "What are Subquery, OuterRef and Exists?",
+        "ground_truth": "Subquery embeds one query inside another, OuterRef refers to a field of the outer query, and Exists checks whether matching related rows exist.",
+        "relevant_pages": [
+            12
+        ]
+    },
+    {
+        "question": "Why use a custom QuerySet or Manager?",
+        "ground_truth": "It keeps reusable, chainable query logic in one place instead of repeating filters across views.",
+        "relevant_pages": [
+            12
+        ]
+    },
+    {
+        "question": "How do you add a custom manager while keeping the default one?",
+        "ground_truth": "Declare objects = models.Manager() and then add the extra manager, such as available = PublishedManager().",
+        "relevant_pages": [
+            12,
+            13
+        ]
+    },
+    {
+        "question": "What does transaction.atomic() do?",
+        "ground_truth": "It groups operations so that they all succeed or all roll back. It works as a decorator or context manager.",
+        "relevant_pages": [
+            13
+        ]
+    },
+    {
+        "question": "What are on_commit() and select_for_update() used for?",
+        "ground_truth": "on_commit() runs code only after a successful commit. select_for_update() locks rows inside a transaction to avoid concurrent edits.",
+        "relevant_pages": [
+            13
+        ]
+    },
+    {
+        "question": "How do you run raw SQL safely?",
+        "ground_truth": "Use Model.objects.raw() or a database cursor and pass values as parameters. Never build SQL with string formatting.",
+        "relevant_pages": [
+            13
+        ]
+    },
+    {
+        "question": "How can you inspect and debug queries?",
+        "ground_truth": "Use qs.query to see the SQL, qs.explain() for the execution plan, connection.queries when DEBUG is True, or django-debug-toolbar.",
+        "relevant_pages": [
+            13,
+            14
+        ]
+    },
+    {
+        "question": "What can be configured in a model's Meta class?",
+        "ground_truth": "Options include ordering, verbose names, db_table, unique_together, indexes and constraints.",
+        "relevant_pages": [
+            14
+        ]
+    },
+    {
+        "question": "How do you avoid common performance mistakes?",
+        "ground_truth": "Use bulk operations, select_related or prefetch_related, count() and exists(), load only needed fields, reuse evaluated results and index frequently filtered columns.",
+        "relevant_pages": [
+            14,
+            15
+        ]
+    }
+]
