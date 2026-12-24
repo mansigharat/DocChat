@@ -18,6 +18,7 @@ from ragas.metrics.collections import Faithfulness
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DATASET_PATH = BASE_DIR / "evaluation" / "dataset.json"
+RESULTS_PATH = BASE_DIR / "evaluation" / "faithfulness_results.json"
 
 sys.path.insert(0, str(BASE_DIR))
 
@@ -56,19 +57,41 @@ with open(DATASET_PATH, "r", encoding="utf-8") as file:
 print("Total questions:", len(dataset))
 
 
-# 5. Load Django document
+# 5. Load existing checkpoint results
+with open(RESULTS_PATH, "r", encoding="utf-8") as file:
+    saved_results = json.load(file)
+
+completed_indices = {
+    item["index"] for item in saved_results
+}
+
+print("Already evaluated:", len(completed_indices))
+print("Remaining:", len(dataset) - len(completed_indices))
+
+
+# 6. Load Django document
 document = Document.objects.get(id=6)
 
 print("\nDocument loaded:")
 print(document.title)
 
 
-# 6. Evaluate all questions
+# 7. Save checkpoint after every successful evaluation
+def save_checkpoint(results):
+
+    with open(RESULTS_PATH, "w", encoding="utf-8") as file:
+        json.dump(results, file, indent=4)
+
+
+# 8. Evaluate remaining questions
 async def evaluate_all_questions():
 
-    scores = []
-
     for index, item in enumerate(dataset, start=1):
+
+        # Skip previously evaluated questions
+        if index in completed_indices:
+            print(f"\nSkipping {index}/{len(dataset)} - Already evaluated")
+            continue
 
         question = item["question"]
 
@@ -76,10 +99,31 @@ async def evaluate_all_questions():
         print("Question:", question)
 
         # Run synchronous Django RAG pipeline safely
-        rag_result = await sync_to_async(ask_document)(
-            question=question,
-            document=document
+        # Generate RAG answer with retry for Groq rate limits
+        for attempt in range(3):
+            try:
+                rag_result = await sync_to_async(ask_document)(
+                    question=question,
+                    document=document
+                )
+                break
+
+            except Exception as error:
+
+                if "429" not in str(error):
+                    raise
+
+                if attempt == 2:
+                    raise
+
+        wait_time = 60 * (attempt + 1)
+
+        print(
+            f"Groq rate limit reached during answer generation. "
+            f"Retrying in {wait_time} seconds..."
         )
+
+        await asyncio.sleep(wait_time)
 
         answer = rag_result["answer"]
 
@@ -93,6 +137,7 @@ async def evaluate_all_questions():
             print("No contexts retrieved. Skipping.")
             continue
 
+        # Calculate Faithfulness with retry for Groq rate limits
         for attempt in range(3):
             try:
                 result = await faithfulness.ascore(
@@ -103,23 +148,48 @@ async def evaluate_all_questions():
                 break
 
             except Exception as error:
+
                 if "429" not in str(error):
                     raise
 
                 if attempt == 2:
                     raise
 
-        wait_time = 60
-        print(f"Rate limit reached. Retrying in {wait_time} seconds...")
-        await asyncio.sleep(wait_time)
+                wait_time = 60 * (attempt + 1)
+
+                print(
+                    f"Rate limit reached. "
+                    f"Retrying in {wait_time} seconds..."
+                )
+
+                await asyncio.sleep(wait_time)
 
         score = result.value
-        scores.append(score)
+
+        # Store successful result
+        saved_results.append({
+            "index": index,
+            "question": question,
+            "score": score
+        })
+
+        # Save immediately after each successful evaluation
+        save_checkpoint(saved_results)
+
+        completed_indices.add(index)
 
         print("Faithfulness Score:", score)
+        print("Checkpoint saved!")
 
-    # Calculate average
-    if scores:
+
+    # 9. Calculate average using all saved scores
+    if saved_results:
+
+        scores = [
+            item["score"]
+            for item in saved_results
+        ]
+
         average_score = sum(scores) / len(scores)
 
         print("\n--------------------------")

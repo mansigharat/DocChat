@@ -1,0 +1,152 @@
+[
+    {
+        "index": 1,
+        "question": "What is Django ORM?",
+        "score": 1.0
+    },
+    {
+        "index": 2,
+        "question": "How do Django models map to database concepts?",
+        "score": 1.0
+    },
+    {
+        "index": 3,
+        "question": "Why should you use the Django ORM?",
+        "score": 0.8
+    },
+    {
+        "index": 4,
+        "question": "What is the basic workflow for using Django ORM?",
+        "score": 1.0
+    },
+    {
+        "index": 5,
+        "question": "Which field type should be used for money, and why?",
+        "score": 0.75
+    },
+    {
+        "index": 6,
+        "question": "What is the difference between CharField and TextField?",
+        "score": 1.0
+    },
+    {
+        "index": 7,
+        "question": "What is the difference between null=True and blank=True?",
+        "score": 1.0
+    },
+    {
+        "index": 8,
+        "question": "What are the on_delete options?",
+        "score": 1.0
+    },
+    {
+        "index": 9,
+        "question": "How can a field be restricted to a set of values?",
+        "score": 0.6666666667
+    },
+    {
+        "index": 10,
+        "question": "What is the difference between makemigrations and migrate?",
+        "score": 1.0
+    },
+    {
+        "index": 11,
+        "question": "How can you view the SQL of a migration?",
+        "score": 1.0
+    },
+    {
+        "index": 12,
+        "question": "Should you edit an applied migration that others have run?",
+        "score": 0.6666666667
+    },
+    {
+        "index": 13,
+        "question": "What is the difference between create() and save()?",
+        "score": 0.0
+    },
+    {
+        "index": 14,
+        "question": "What are the limitations of bulk_create()?",
+        "score": 1.0
+    },
+    {
+        "index": 15,
+        "question": "What is the difference between get_or_create() and update_or_create()?",
+        "score": 0.8888888888888888
+    },
+    {
+        "index": 16,
+        "question": "What is a QuerySet?",
+        "score": 1.0
+    },
+    {
+        "index": 17,
+        "question": "What is the difference between get(), filter() and exclude()?",
+        "score": 0.0
+    },
+    {
+        "index": 18,
+        "question": "Which exceptions can get() raise?",
+        "score": 0.5
+    },
+    {
+        "index": 19,
+        "question": "How are multiple conditions in one filter() combined?",
+        "score": 1.0
+    },
+    {
+        "index": 20,
+        "question": "How do you order a QuerySet in descending order?",
+        "score": 1.0
+    },
+    {
+        "index": 21,
+        "question": "How does slicing work, and is negative indexing supported?",
+        "score": 0.75
+    },
+    {
+        "index": 22,
+        "question": "What is the difference between values(), values_list(), only() and defer()?",
+        "score": 0.42857142857142855
+    },
+    {
+        "index": 23,
+        "question": "What does it mean that QuerySets are lazy?",
+        "score": 1.0
+    },
+    {
+        "index": 24,
+        "question": "What are field lookups?",
+        "score": 1.0
+    },
+    {
+        "index": 25,
+        "question": "How do you filter across relationships?",
+        "score": 1.0
+    },
+    {
+        "index": 26,
+        "question": "What are Q objects?",
+        "score": 1.0
+    },
+    {
+        "index": 27,
+        "question": "What are F expressions and why are they useful?",
+        "score": 1.0
+    },
+    {
+        "index": 28,
+        "question": "Why call refresh_from_db() after saving an F expression?",
+        "score": 0.0
+    },
+    {
+        "index": 29,
+        "question": "How does QuerySet.update() differ from save()?",
+        "score": 0.5
+    },
+    {
+        "index": 30,
+        "question": "What happens when an Author is deleted with on_delete=CASCADE?",
+        "score": 1.0
+    }
+]
