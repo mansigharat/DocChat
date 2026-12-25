@@ -1,4 +1,3 @@
-
 import json
 import os
 import sys
@@ -98,9 +97,9 @@ async def evaluate_all_questions():
         print(f"\nEvaluating {index}/{len(dataset)}")
         print("Question:", question)
 
-        # Run synchronous Django RAG pipeline safely
-        # Generate RAG answer with retry for Groq rate limits
+        # Generate RAG answer with retry
         for attempt in range(3):
+
             try:
                 rag_result = await sync_to_async(ask_document)(
                     question=question,
@@ -110,20 +109,28 @@ async def evaluate_all_questions():
 
             except Exception as error:
 
-                if "429" not in str(error):
+                error_message = str(error).lower()
+
+                if "429" not in error_message:
+                    raise
+
+                # Stop if daily quota is exhausted
+                if "requests per day" in error_message:
+                    print("Daily Groq quota exceeded.")
+                    print("Stopping evaluation. Checkpoint is preserved.")
                     raise
 
                 if attempt == 2:
                     raise
 
-        wait_time = 60 * (attempt + 1)
+                wait_time = 60 * (attempt + 1)
 
-        print(
-            f"Groq rate limit reached during answer generation. "
-            f"Retrying in {wait_time} seconds..."
-        )
+                print(
+                    f"Rate limit reached during answer generation. "
+                    f"Retrying in {wait_time} seconds..."
+                )
 
-        await asyncio.sleep(wait_time)
+                await asyncio.sleep(wait_time)
 
         answer = rag_result["answer"]
 
@@ -137,8 +144,9 @@ async def evaluate_all_questions():
             print("No contexts retrieved. Skipping.")
             continue
 
-        # Calculate Faithfulness with retry for Groq rate limits
+        # Calculate Faithfulness with retry
         for attempt in range(3):
+
             try:
                 result = await faithfulness.ascore(
                     user_input=question,
@@ -149,7 +157,15 @@ async def evaluate_all_questions():
 
             except Exception as error:
 
-                if "429" not in str(error):
+                error_message = str(error).lower()
+
+                if "429" not in error_message:
+                    raise
+
+                # Stop if daily quota is exhausted
+                if "requests per day" in error_message:
+                    print("Daily Groq quota exceeded.")
+                    print("Stopping evaluation. Checkpoint is preserved.")
                     raise
 
                 if attempt == 2:
@@ -158,7 +174,7 @@ async def evaluate_all_questions():
                 wait_time = 60 * (attempt + 1)
 
                 print(
-                    f"Rate limit reached. "
+                    f"Rate limit reached during faithfulness evaluation. "
                     f"Retrying in {wait_time} seconds..."
                 )
 
@@ -180,7 +196,6 @@ async def evaluate_all_questions():
 
         print("Faithfulness Score:", score)
         print("Checkpoint saved!")
-
 
     # 9. Calculate average using all saved scores
     if saved_results:

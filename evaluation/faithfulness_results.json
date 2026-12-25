@@ -148,5 +148,105 @@
         "index": 30,
         "question": "What happens when an Author is deleted with on_delete=CASCADE?",
         "score": 1.0
+    },
+    {
+        "index": 31,
+        "question": "How do you access reverse ForeignKey objects?",
+        "score": 1.0
+    },
+    {
+        "index": 32,
+        "question": "How do you manage ManyToMany relations?",
+        "score": 1.0
+    },
+    {
+        "index": 33,
+        "question": "What is a OneToOneField?",
+        "score": 0.6666666666666666
+    },
+    {
+        "index": 34,
+        "question": "What is a through model?",
+        "score": 1.0
+    },
+    {
+        "index": 35,
+        "question": "What is the N+1 query problem?",
+        "score": 0.75
+    },
+    {
+        "index": 36,
+        "question": "What is the difference between select_related() and prefetch_related()?",
+        "score": 1.0
+    },
+    {
+        "index": 37,
+        "question": "What is a Prefetch object used for?",
+        "score": 1.0
+    },
+    {
+        "index": 38,
+        "question": "What is the difference between aggregate() and annotate()?",
+        "score": 0.0
+    },
+    {
+        "index": 39,
+        "question": "How do you perform GROUP BY in Django ORM?",
+        "score": 0.4444444444444444
+    },
+    {
+        "index": 40,
+        "question": "How does the order of filter() and annotate() matter?",
+        "score": 1.0
+    },
+    {
+        "index": 41,
+        "question": "How are Case and When used?",
+        "score": 0.0
+    },
+    {
+        "index": 42,
+        "question": "What are Subquery, OuterRef and Exists?",
+        "score": 1.0
+    },
+    {
+        "index": 43,
+        "question": "Why use a custom QuerySet or Manager?",
+        "score": 1.0
+    },
+    {
+        "index": 44,
+        "question": "How do you add a custom manager while keeping the default one?",
+        "score": 1.0
+    },
+    {
+        "index": 45,
+        "question": "What does transaction.atomic() do?",
+        "score": 0.8333333333333334
+    },
+    {
+        "index": 46,
+        "question": "What are on_commit() and select_for_update() used for?",
+        "score": 0.0
+    },
+    {
+        "index": 47,
+        "question": "How do you run raw SQL safely?",
+        "score": 1.0
+    },
+    {
+        "index": 48,
+        "question": "How can you inspect and debug queries?",
+        "score": 1.0
+    },
+    {
+        "index": 49,
+        "question": "What can be configured in a model's Meta class?",
+        "score": 0.0
+    },
+    {
+        "index": 50,
+        "question": "How do you avoid common performance mistakes?",
+        "score": 0.8333333333333334
     }
 ]
