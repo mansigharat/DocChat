@@ -4,6 +4,45 @@ from django.core.exceptions import ObjectDoesNotExist
 from .models import Document
 from .llm_service import summarize_document
 from api.ingestion import ingest_document
+from pathlib import Path
+from docx import Document as DocxDocument
+
+def extract_document_text(file):
+    extension = Path(file.name).suffix.lower()
+
+    with file.open("rb") as file_obj:
+
+        if extension == ".pdf":
+            reader = PdfReader(file_obj)
+
+            page_texts = [
+                page.extract_text() or ""
+                for page in reader.pages
+            ]
+
+        elif extension == ".txt":
+            content = file_obj.read().decode("utf-8-sig")
+            page_texts = [content]
+
+        elif extension == ".docx":
+            doc = DocxDocument(file_obj)
+
+            paragraphs = [
+                paragraph.text
+                for paragraph in doc.paragraphs
+                if paragraph.text.strip()
+            ]
+
+            page_texts = ["\n".join(paragraphs)]
+
+        else:
+            raise ValueError("Unsupported document format.")
+
+    if not any(text.strip() for text in page_texts):
+        raise ValueError("Document contains no extractable text.")
+
+    return page_texts
+
 
 @shared_task
 def process_document(document_id):
@@ -12,11 +51,7 @@ def process_document(document_id):
         document.status = Document.Status.PROCESSING
         document.save(update_fields=['status'])
 
-        reader = PdfReader(document.file.path)
-
-        page_texts = []
-        for page in reader.pages:
-            page_texts.append(page.extract_text() or "")
+        page_texts = extract_document_text(document.file)
 
         extracted_text = "\n".join(page_texts)
 
