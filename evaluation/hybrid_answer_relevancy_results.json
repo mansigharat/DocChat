@@ -1,0 +1,67 @@
+[
+    {
+        "index": 1,
+        "question": "What is Django ORM?",
+        "score": 0.9999999999999126
+    },
+    {
+        "index": 2,
+        "question": "How do Django models map to database concepts?",
+        "score": 0.8220641685832358
+    },
+    {
+        "index": 3,
+        "question": "Why should you use the Django ORM?",
+        "score": 0.9838630480258002
+    },
+    {
+        "index": 4,
+        "question": "What is the basic workflow for using Django ORM?",
+        "score": 0.9769312321359154
+    },
+    {
+        "index": 5,
+        "question": "Which field type should be used for money, and why?",
+        "score": 0.8303518139854212
+    },
+    {
+        "index": 6,
+        "question": "What is the difference between CharField and TextField?",
+        "score": 0.8918874393922062
+    },
+    {
+        "index": 7,
+        "question": "What is the difference between null=True and blank=True?",
+        "score": 0.8051035676871968
+    },
+    {
+        "index": 8,
+        "question": "What are the on_delete options?",
+        "score": 0.9999999999998539
+    },
+    {
+        "index": 9,
+        "question": "How can a field be restricted to a set of values?",
+        "score": 0.6785307025578161
+    },
+    {
+        "index": 10,
+        "question": "What is the difference between makemigrations and migrate?",
+        "score": 0.9297632827521894
+    },
+    {
+        "index": 11,
+        "question": "How can you view the SQL of a migration?",
+        "score": 0.7847640090918248
+    },
+    {
+        "index": 12,
+        "question": "Should you edit an applied migration that others have run?",
+        "score": 0.9724415202972274
+    },
+    {
+        "index": 13,
+        "question": "What is the difference between create() and save()?",
+        "score": 0.7845829917027319
+    }
+]
