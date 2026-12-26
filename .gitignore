@@ -1,41 +1,49 @@
-```gitignore
-# Python
-venv/
-.venv/
-__pycache__/
-*.py[cod]
-
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
+# Python virtual environments
+venv/
+venv313/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
 # Django
 db.sqlite3
+staticfiles/
 media/
-
-# IDE
-.vscode/
-
-# Project-specific files
-Questions.md
-agent.md
-
-# Node.js dependencies (all folders)
-node_modules/
-**/node_modules/
-
-# Frontend build files
-frontend/dist/
-frontend/dist-ssr/
-frontend/*.local
-
-# Logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
-# OS
+# Frontend dependencies and builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+
+# IDE and editor
+.vscode/
+.idea/
+
+# OS files
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temporary files
+*.tmp
+*.bak
+tempCodeRunnerFile.*
+
+# Local evaluation cache
+evaluation/*_cache.json

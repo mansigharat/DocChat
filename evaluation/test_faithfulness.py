@@ -8,7 +8,6 @@ from openai import OpenAI
 from ragas.llms import llm_factory
 from ragas.metrics.collections import Faithfulness
 
-# Project setup
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
@@ -22,7 +21,6 @@ django.setup()
 from api.models import Document
 from api.rag import ask_document
 
-# RAGAS evaluator setup
 client = OpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"

@@ -13,7 +13,6 @@ from ragas.llms import llm_factory
 from ragas.metrics.collections import Faithfulness
 
 
-# 1. Project setup
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DATASET_PATH = BASE_DIR / "evaluation" / "dataset.json"
@@ -28,12 +27,10 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
 
-# 2. Import Django modules
 from api.models import Document
 from api.rag import ask_document
 
 
-# 3. Configure RAGAS evaluator using Groq
 client = OpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
@@ -49,14 +46,12 @@ evaluator_llm = llm_factory(
 faithfulness = Faithfulness(llm=evaluator_llm)
 
 
-# 4. Load evaluation dataset
 with open(DATASET_PATH, "r", encoding="utf-8") as file:
     dataset = json.load(file)
 
 print("Total questions:", len(dataset))
 
 
-# 5. Load existing checkpoint results
 with open(RESULTS_PATH, "r", encoding="utf-8") as file:
     saved_results = json.load(file)
 
@@ -68,26 +63,22 @@ print("Already evaluated:", len(completed_indices))
 print("Remaining:", len(dataset) - len(completed_indices))
 
 
-# 6. Load Django document
 document = Document.objects.get(id=6)
 
 print("\nDocument loaded:")
 print(document.title)
 
 
-# 7. Save checkpoint after every successful evaluation
 def save_checkpoint(results):
 
     with open(RESULTS_PATH, "w", encoding="utf-8") as file:
         json.dump(results, file, indent=4)
 
 
-# 8. Evaluate remaining questions
 async def evaluate_all_questions():
 
     for index, item in enumerate(dataset, start=1):
 
-        # Skip previously evaluated questions
         if index in completed_indices:
             print(f"\nSkipping {index}/{len(dataset)} - Already evaluated")
             continue
@@ -97,7 +88,6 @@ async def evaluate_all_questions():
         print(f"\nEvaluating {index}/{len(dataset)}")
         print("Question:", question)
 
-        # Generate RAG answer with retry
         for attempt in range(3):
 
             try:
@@ -114,7 +104,6 @@ async def evaluate_all_questions():
                 if "429" not in error_message:
                     raise
 
-                # Stop if daily quota is exhausted
                 if "requests per day" in error_message:
                     print("Daily Groq quota exceeded.")
                     print("Stopping evaluation. Checkpoint is preserved.")
@@ -134,7 +123,6 @@ async def evaluate_all_questions():
 
         answer = rag_result["answer"]
 
-        # Extract retrieved contexts
         contexts = [
             source["content"]
             for source in rag_result["sources"]
@@ -144,7 +132,6 @@ async def evaluate_all_questions():
             print("No contexts retrieved. Skipping.")
             continue
 
-        # Calculate Faithfulness with retry
         for attempt in range(3):
 
             try:
@@ -162,7 +149,6 @@ async def evaluate_all_questions():
                 if "429" not in error_message:
                     raise
 
-                # Stop if daily quota is exhausted
                 if "requests per day" in error_message:
                     print("Daily Groq quota exceeded.")
                     print("Stopping evaluation. Checkpoint is preserved.")
@@ -182,14 +168,12 @@ async def evaluate_all_questions():
 
         score = result.value
 
-        # Store successful result
         saved_results.append({
             "index": index,
             "question": question,
             "score": score
         })
 
-        # Save immediately after each successful evaluation
         save_checkpoint(saved_results)
 
         completed_indices.add(index)
@@ -197,7 +181,6 @@ async def evaluate_all_questions():
         print("Faithfulness Score:", score)
         print("Checkpoint saved!")
 
-    # 9. Calculate average using all saved scores
     if saved_results:
 
         scores = [

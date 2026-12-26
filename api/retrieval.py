@@ -18,9 +18,6 @@ def cosine_similarity(a, b):
     )
 
 
-# --------------------------------
-# ORIGINAL VECTOR + MMR RETRIEVAL
-# --------------------------------
 
 def retrieve_chunks(
     query,
@@ -90,9 +87,6 @@ def retrieve_chunks(
     return selected
 
 
-# --------------------------------
-# VECTOR SEARCH (RANKED CANDIDATES)
-# --------------------------------
 
 def vector_search(query, document=None, fetch_k=12):
 
@@ -113,9 +107,6 @@ def vector_search(query, document=None, fetch_k=12):
     )
 
 
-# --------------------------------
-# KEYWORD SEARCH (RANKED CANDIDATES)
-# --------------------------------
 
 
 def keyword_search(query, document=None, fetch_k=12):
@@ -185,9 +176,6 @@ def keyword_search(query, document=None, fetch_k=12):
 
 
 
-# --------------------------------
-# HYBRID RETRIEVAL USING RRF
-# --------------------------------
 
 def hybrid_retrieve_chunks(
     query,

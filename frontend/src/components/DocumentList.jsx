@@ -42,7 +42,6 @@ export default function DocumentList({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Search + Filter Controls */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#53666A]" />
@@ -68,7 +67,6 @@ export default function DocumentList({
         </button>
       </div>
 
-      {/* Status Filter Pills */}
       <div className="flex flex-wrap items-center gap-1.5">
         {STATUS_FILTERS.map((filter) => {
           const active = statusFilter === filter.id;
@@ -92,7 +90,6 @@ export default function DocumentList({
         </span>
       </div>
 
-      {/* Document List Content */}
       {isLoading && documents.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-[#DDE2DC] bg-white py-12">
           <LoadingIndicator label="Loading documents..." />

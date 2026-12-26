@@ -101,7 +101,6 @@ export default function DocumentUpload({ onUpload }) {
 
   return (
     <div className="rounded-2xl border border-[#DDE2DC] bg-white p-4 shadow-2xs">
-      {/* Dropzone */}
       <div
         role="button"
         tabIndex={0}
@@ -153,7 +152,6 @@ export default function DocumentUpload({ onUpload }) {
         </p>
       </div>
 
-      {/* Selected file confirmation & title input */}
       {selectedFile ? (
         <form
           onSubmit={handleSubmit}

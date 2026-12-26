@@ -39,7 +39,6 @@ export default function DashboardPage() {
   const [mobileTab, setMobileTab] = useState('documents');
   const [topK, setTopK] = useState(3);
 
-  // Modal state
   const detailDialogRef = useRef(null);
   const deleteDialogRef = useRef(null);
   const [modalDocument, setModalDocument] = useState(null);
@@ -154,7 +153,6 @@ export default function DashboardPage() {
         aria-label="Knowledge Base"
         className="flex h-full flex-col rounded-2xl border border-[#DDE2DC] bg-white shadow-xs overflow-hidden"
       >
-        {/* Header */}
         <div className="border-b border-[#DDE2DC] px-5 py-4">
           <h1 className="text-lg font-semibold tracking-tight text-[#172326]">
             {activeNav === 'documents' ? 'My Documents' : 'Knowledge Base'}
@@ -164,7 +162,6 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        {/* Scrollable Content */}
         <div className="thin-scrollbar flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 bg-[#F5F6F2]/75">
           {activeNav !== 'documents' ? (
             <DocumentUpload onUpload={upload} />
@@ -201,7 +198,6 @@ export default function DashboardPage() {
     />
   );
 
-  // Keep modalDocument in sync with latest polled document state
   const currentModalDoc = modalDocument
     ? documents.find((d) => d.id === modalDocument.id) || modalDocument
     : null;

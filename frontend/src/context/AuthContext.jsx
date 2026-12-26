@@ -119,7 +119,6 @@ export function AuthProvider({ children }) {
   const register = useCallback(
     async ({ username, email, password }) => {
       const registered = await registerUser({ username, email, password });
-      // Automatically sign in after successful registration
       await login({ username, password });
       const payload = parseJwtPayload(getAccessToken());
       const nextUser = {

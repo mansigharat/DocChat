@@ -2,11 +2,6 @@ import api from './api';
 
 const MAX_PAGES_TO_FETCH = 50;
 
-/**
- * Fetch all documents for the authenticated user.
- * Handles DRF PageNumberPagination (including PAGE_SIZE = 1) transparently
- * by following pages until `next` is null or MAX_PAGES_TO_FETCH is reached.
- */
 export async function getDocuments(params = {}) {
   const allResults = [];
   let page = 1;

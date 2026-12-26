@@ -47,7 +47,6 @@ export function useDocuments() {
     fetchDocuments();
   }, [fetchDocuments]);
 
-  // Poll automatically when any document or summary is processing
   const hasActiveProcessing = useMemo(
     () =>
       documents.some(

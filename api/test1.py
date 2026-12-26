@@ -11,7 +11,6 @@ my_api_key = os.getenv("GROQ_API_KEY")
 
 client = Groq(api_key=my_api_key)
 
-# client = Groq(api_key=os.getenv("GROQ_API_KEY")) #1 this is first bug because api_key client option must be set either by passing api_key to the client or setting the GROQ_API_KEY environment variable
 
 MODEL = "openai/gpt-oss-120b"
 
@@ -25,7 +24,6 @@ def extract_ticket(message: str) -> TicketInfo:
     if not my_api_key:
         raise ValueError("Api is not found")
 
-    #6 system role always first because we always tell how model should behave then give the user prompt to model understand how to reply that
     messages = [
         {"role": "system", "content":"Extract ticket info as JSON with keys: customer_name, issue, urgency (1-5), tags." },
         {"role": "user", "content": message},

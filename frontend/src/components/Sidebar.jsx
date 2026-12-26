@@ -27,7 +27,6 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Mobile backdrop */}
       {isOpen ? (
         <div
           className="fixed inset-0 z-30 bg-[#172326]/35 backdrop-blur-[1px] lg:hidden"
@@ -42,7 +41,6 @@ export default function Sidebar({
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Brand Logo */}
         <div className="flex h-16 items-center justify-between border-b border-white/12 px-5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F2B21B] text-[#172326] shadow-xs">
@@ -68,7 +66,6 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* User Profile Card */}
         <div className="px-3.5 pt-4 pb-2">
           <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/8 px-3 py-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FCEFC7] text-xs font-semibold text-[#172326]">
@@ -85,7 +82,6 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* Navigation Links */}
         <nav className="flex-1 space-y-1 px-3 py-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -116,7 +112,6 @@ export default function Sidebar({
           })}
         </nav>
 
-        {/* Logout Footer */}
         <div className="border-t border-white/12 p-3">
           <button
             type="button"

@@ -51,7 +51,6 @@ export default function ChatWindow({
       aria-label="AI Assistant"
       className="flex h-full flex-col rounded-2xl border border-[#DDE2DC] bg-white shadow-xs overflow-hidden"
     >
-      {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE2DC] px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#DDE2DC] bg-[#FCEFC7] text-[#172326]">
@@ -114,7 +113,6 @@ export default function ChatWindow({
         </div>
       </header>
 
-      {/* Messages Area */}
       <div className="thin-scrollbar flex-1 overflow-y-auto px-5 py-5 space-y-4 bg-[#F5F6F2]/75">
         {messages.length === 0 ? (
           <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center px-4">
@@ -178,7 +176,6 @@ export default function ChatWindow({
         <div ref={bottomRef} />
       </div>
 
-      {/* Input Footer */}
       <div className="border-t border-[#DDE2DC] bg-white p-3.5">
         <ChatInput
           onSend={onSendMessage}

@@ -16,7 +16,6 @@ export default function DashboardLayout({
 }) {
   return (
     <div className="docchat-ambient-glow h-screen w-screen overflow-hidden flex flex-col lg:flex-row">
-      {/* Left Panel: Sidebar */}
       <Sidebar
         activeNav={activeNav}
         onSelectNav={onSelectNav}
@@ -26,9 +25,7 @@ export default function DashboardLayout({
         onClose={onCloseSidebar}
       />
 
-      {/* Main Content Area */}
       <div className="relative z-10 flex flex-1 flex-col min-w-0 h-full overflow-hidden">
-        {/* Mobile / Tablet Top Header */}
         <header className="flex items-center justify-between border-b border-[#DDE2DC] bg-white px-4 py-2.5 lg:hidden">
           <button
             type="button"
@@ -39,7 +36,6 @@ export default function DashboardLayout({
             <Menu className="h-5 w-5" />
           </button>
 
-          {/* Mobile View Switcher */}
           <div className="flex items-center rounded-xl border border-[#DDE2DC] bg-[#F5F6F2] p-0.5">
             <button
               type="button"
@@ -70,9 +66,7 @@ export default function DashboardLayout({
           <div className="w-9" aria-hidden="true" />
         </header>
 
-        {/* Two-Column Workspace (Middle + Right) */}
         <main className="flex flex-1 min-h-0 gap-4 p-3 sm:p-4 lg:p-5 overflow-hidden">
-          {/* Middle Panel: Knowledge Base / Documents / Settings */}
           <div
             className={`flex-col min-h-0 min-w-0 lg:flex lg:w-[46%] xl:w-[44%] ${
               mobileTab === 'documents' ? 'flex w-full' : 'hidden'
@@ -81,7 +75,6 @@ export default function DashboardLayout({
             {middlePanel}
           </div>
 
-          {/* Right Panel: AI Assistant */}
           <div
             className={`flex-col min-h-0 min-w-0 lg:flex lg:flex-1 ${
               mobileTab === 'chat' ? 'flex w-full' : 'hidden'

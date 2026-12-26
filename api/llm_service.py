@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from typing import List
@@ -75,7 +74,7 @@ def summarize_document(text: str) -> DocumentSummary:
         raise ValueError(f"Invalid summary response: {e}") from e
 
 
-def generate_rag_answer(question: str, context: str) -> str:
+def generate_rag_answer(question: str, context: str, max_retries: int = 2) -> str:
 
     api_key = os.getenv("GROQ_API_KEY")
 
@@ -85,7 +84,7 @@ def generate_rag_answer(question: str, context: str) -> str:
     if not context or not context.strip():
         raise ValueError("Retrieved context cannot be empty")
 
-    client = Groq(api_key=api_key)
+    client = Groq(api_key=api_key,max_retries=max_retries)
 
     system_prompt = """
     You are a helpful RAG assistant.

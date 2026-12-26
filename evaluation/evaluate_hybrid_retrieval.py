@@ -88,7 +88,6 @@ def evaluate(method_name, retrieval_function):
     print(f"MRR@{TOP_K}: {total_mrr / count:.2f}")
 
 
-# Original vector + MMR baseline
 
 for lambda_value in [0.3, 0.5, 0.7, 0.9]:
 
@@ -104,7 +103,6 @@ for lambda_value in [0.3, 0.5, 0.7, 0.9]:
     )
 
 
-# Hybrid retrieval
 
 evaluate(
     "HYBRID SEARCH (VECTOR + KEYWORD + RRF)",

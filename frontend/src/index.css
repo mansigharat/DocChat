@@ -13,7 +13,6 @@
   }
 }
 
-/* Flat warm paper workspace background (no gradients or glow) */
 .docchat-ambient-bg {
   position: relative;
   background-color: #f5f6f2;
@@ -24,7 +23,6 @@
   background-color: #f5f6f2;
 }
 
-/* Subtle custom scrollbars */
 .thin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgba(83, 102, 106, 0.28) transparent;
@@ -48,7 +46,6 @@
   background-color: rgba(20, 52, 59, 0.45);
 }
 
-/* Native <dialog> scroll containment and backdrop styling */
 dialog:modal {
   overscroll-behavior: contain;
 }

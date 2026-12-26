@@ -40,7 +40,6 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F5F6F2] px-4 py-12">
       <div className="w-full max-w-md">
-        {/* Brand Header */}
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#14343B] text-[#F2B21B] shadow-xs">
             <FileText className="h-6 w-6" />
@@ -57,7 +56,6 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        {/* Sign-up Card */}
         <div className="rounded-2xl border border-[#DDE2DC] bg-white p-7 shadow-xs">
           {error ? (
             <div

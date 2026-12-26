@@ -15,9 +15,6 @@ from ragas.metrics.collections import AnswerRelevancy
 from ragas.embeddings import HuggingFaceEmbeddings
 
 
-# --------------------------------------------------
-# 1. Project configuration
-# --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -38,17 +35,11 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
 
-# --------------------------------------------------
-# 2. Project imports
-# --------------------------------------------------
 
 from api.models import Document
 from api.rag import ask_document
 
 
-# --------------------------------------------------
-# 3. Groq LLM configuration
-# --------------------------------------------------
 
 api_key = os.getenv("GROQ_API_KEY")
 
@@ -69,9 +60,6 @@ evaluator_llm = llm_factory(
 )
 
 
-# --------------------------------------------------
-# 4. Local embedding configuration
-# --------------------------------------------------
 
 evaluator_embeddings = HuggingFaceEmbeddings(
     model="sentence-transformers/all-MiniLM-L6-v2",
@@ -79,9 +67,6 @@ evaluator_embeddings = HuggingFaceEmbeddings(
 )
 
 
-# --------------------------------------------------
-# 5. Answer Relevancy metric
-# --------------------------------------------------
 
 answer_relevancy = AnswerRelevancy(
     llm=evaluator_llm,
@@ -89,9 +74,6 @@ answer_relevancy = AnswerRelevancy(
 )
 
 
-# --------------------------------------------------
-# 6. Load evaluation dataset
-# --------------------------------------------------
 
 with open(DATASET_PATH, "r", encoding="utf-8") as file:
     dataset = json.load(file)
@@ -99,9 +81,6 @@ with open(DATASET_PATH, "r", encoding="utf-8") as file:
 print("Total questions:", len(dataset))
 
 
-# --------------------------------------------------
-# 7. Load previous checkpoint
-# --------------------------------------------------
 
 with open(RESULTS_PATH, "r", encoding="utf-8") as file:
     saved_results = json.load(file)
@@ -114,9 +93,6 @@ print("Already evaluated:", len(completed_indices))
 print("Remaining:", len(dataset) - len(completed_indices))
 
 
-# --------------------------------------------------
-# 8. Load document
-# --------------------------------------------------
 
 document = Document.objects.get(id=6)
 
@@ -124,9 +100,6 @@ print("\nDocument loaded:")
 print(document.title)
 
 
-# --------------------------------------------------
-# 9. Save checkpoint
-# --------------------------------------------------
 
 def save_checkpoint(results):
 
@@ -134,9 +107,6 @@ def save_checkpoint(results):
         json.dump(results, file, indent=4)
 
 
-# --------------------------------------------------
-# 10. Calculate average
-# --------------------------------------------------
 
 def print_summary():
 
@@ -157,15 +127,11 @@ def print_summary():
     print("Average Answer Relevancy:", round(average_score, 4))
 
 
-# --------------------------------------------------
-# 11. Evaluate remaining questions
-# --------------------------------------------------
 
 async def evaluate_all_questions():
 
     for index, item in enumerate(dataset, start=1):
 
-        # Skip completed questions
         if index in completed_indices:
 
             print(
@@ -180,9 +146,6 @@ async def evaluate_all_questions():
         print(f"\nEvaluating {index}/{len(dataset)}")
         print("Question:", question)
 
-        # ------------------------------------------
-        # Generate RAG answer
-        # ------------------------------------------
 
         for attempt in range(3):
 
@@ -224,9 +187,6 @@ async def evaluate_all_questions():
 
         answer = rag_result["answer"]
 
-        # ------------------------------------------
-        # Calculate Answer Relevancy
-        # ------------------------------------------
 
         for attempt in range(3):
 
@@ -268,9 +228,6 @@ async def evaluate_all_questions():
 
         score = result.value
 
-        # ------------------------------------------
-        # Save successful result
-        # ------------------------------------------
 
         saved_results.append({
             "index": index,
@@ -285,9 +242,6 @@ async def evaluate_all_questions():
         print("Answer Relevancy Score:", score)
         print("Checkpoint saved!")
 
-    # ----------------------------------------------
-    # Final evaluation summary
-    # ----------------------------------------------
 
     print("\n==========================")
     print("Evaluation completed!")
@@ -295,9 +249,6 @@ async def evaluate_all_questions():
     print("==========================")
 
 
-# --------------------------------------------------
-# 12. Run evaluation
-# --------------------------------------------------
 
 if __name__ == "__main__":
 

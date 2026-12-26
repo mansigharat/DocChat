@@ -45,7 +45,6 @@ export default function DocumentDetailModal({
     setError('');
   }, [document]);
 
-  // Poll summary endpoint while summary_status is processing
   useEffect(() => {
     if (!document || summaryData?.summary_status !== 'processing') {
       return;
@@ -59,14 +58,12 @@ export default function DocumentDetailModal({
           onDocumentUpdated?.(document.id);
         }
       } catch {
-        // Ignore transient polling errors
       }
     }, 3000);
 
     return () => clearInterval(timer);
   }, [document, summaryData?.summary_status, onDocumentUpdated]);
 
-  // Light-dismiss fallback for browsers without <dialog closedby="any">
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -134,7 +131,6 @@ export default function DocumentDetailModal({
     >
       {document ? (
         <div className="flex max-h-[85vh] flex-col">
-          {/* Modal Header */}
           <div className="flex items-start justify-between gap-4 border-b border-[#DDE2DC] px-6 py-4">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DDE2DC] bg-[#FCEFC7] text-[#172326]">
@@ -166,7 +162,6 @@ export default function DocumentDetailModal({
             </button>
           </div>
 
-          {/* Tabs */}
           <div className="flex items-center gap-1 border-b border-[#DDE2DC] px-6 py-2 bg-[#F5F6F2]">
             <button
               type="button"
@@ -193,7 +188,6 @@ export default function DocumentDetailModal({
             </button>
           </div>
 
-          {/* Body */}
           <div className="thin-scrollbar flex-1 overflow-y-auto px-6 py-5">
             {activeTab === 'overview' ? (
               <div>

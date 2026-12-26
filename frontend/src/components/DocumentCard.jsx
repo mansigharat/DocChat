@@ -70,7 +70,6 @@ export default function DocumentCard({
       }`}
     >
       <div className="flex items-start justify-between gap-3">
-        {/* Left: icon + title + metadata */}
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <div
             className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-xs font-semibold ${
@@ -105,7 +104,6 @@ export default function DocumentCard({
           </div>
         </div>
 
-        {/* Right: action buttons */}
         <div
           className="flex shrink-0 items-center gap-1"
           onClick={(e) => e.stopPropagation()}
