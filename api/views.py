@@ -27,9 +27,7 @@ class DocumentListView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         document = serializer.save(owner=self.request.user)
 
-        transaction.on_commit(
-            lambda: process_document.delay(document.id)
-        )
+        process_document(document.id)
 
 
 class DocumentDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -72,9 +70,7 @@ class SummarizeDocumentView(generics.GenericAPIView):
             update_fields=["summary_status", "summary_error"]
         )
 
-        transaction.on_commit(
-            lambda: summarize_document_task.delay(document.id)
-        )
+        summarize_document_task(document.id)
 
         return Response(
             {"message": "Summarization started successfully."},
