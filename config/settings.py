@@ -246,37 +246,27 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'Document Intelligence API',
     'VERSION': '1.0.0',
 }
-
+import certifi
 
 # Celery Configuration
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL")
+
+CELERY_BROKER_USE_SSL = {
+    "ssl_cert_reqs": "required",
+    "ssl_ca_certs": certifi.where(),
+}
 
 CELERY_RESULT_BACKEND = os.environ.get(
     "CELERY_RESULT_BACKEND",
     CELERY_BROKER_URL
 )
 
+CELERY_REDIS_BACKEND_USE_SSL = {
+    "ssl_cert_reqs": "required",
+    "ssl_ca_certs": certifi.where(),
+}
+
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "Asia/Kolkata"
-
-
-"""
-Setting	Meaning
-CELERY_BROKER_URL	Where Celery sends tasks
-CELERY_RESULT_BACKEND	Where task results are stored
-CELERY_ACCEPT_CONTENT	Accept JSON messages
-CELERY_TASK_SERIALIZER	Convert tasks into JSON
-CELERY_RESULT_SERIALIZER	Convert results into JSON
-
-
-What does redis://127.0.0.1:6379/0 mean?
-- redis:// = Use Redis.
-- 127.0.0.1 = Redis is running on your computer.
-- 6379 = Redis port.
-- /0 = Redis database number 0.
-
-"""
-
-
