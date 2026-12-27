@@ -1,10 +1,11 @@
-from api.embeddings import model
-
+from api.embeddings import get_model
 
 def chunk_text(text, chunk_size=200, overlap=30):
 
     if not text:
         return []
+
+    model = get_model()
 
     encoding = model.tokenizer(
         text,
