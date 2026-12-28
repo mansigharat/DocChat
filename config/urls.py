@@ -2,7 +2,6 @@
 docchat
 1234
 """
-
 from django.contrib import admin
 from django.urls import path
 from rest_framework_simplejwt.views import (
@@ -63,6 +62,10 @@ urlpatterns = [
     views.AskDocumentView.as_view(),
     name='ask-document'
     ),
+    
+    path(
+        'api/worker-status/', 
+        views.WorkerStatusView.as_view(), 
+        name='worker-status'
+    ),
 ]
-
-

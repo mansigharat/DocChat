@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import api from '../services/api';
 import { AlertCircle, CheckCircle2, FileUp, UploadCloud, X } from 'lucide-react';
 import {
   extractErrorMessage,
@@ -19,6 +20,14 @@ export default function DocumentUpload({ onUpload }) {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    api
+      .get('/api/worker-status/')
+      .then((res) => setOffline(!res.data.online))
+      .catch(() => { }); // the backend still blocks uploads
+  }, []);
 
   function validateFile(file) {
     if (!file) return 'Please select a file.';
@@ -34,6 +43,7 @@ export default function DocumentUpload({ onUpload }) {
   }
 
   function handleFileSelected(file) {
+    if (offline) return;
     setError('');
     setSuccessMessage('');
     const validationError = validateFile(file);
@@ -101,8 +111,14 @@ export default function DocumentUpload({ onUpload }) {
 
   return (
     <div className="rounded-2xl border border-[#DDE2DC] bg-white p-4 shadow-2xs">
+      {offline ? (
+        <p role="status" className="mb-3 rounded-xl border border-[#DDE2DC] bg-[#F5F6F2] px-3 py-2.5 text-xs text-[#172326]">
+          ⏸️ Uploads are offline on this free demo. You can still chat with processed documents.
+        </p>
+      ) : null}
       <div
         role="button"
+        style={offline ? { opacity: 0.5, pointerEvents: 'none' } : undefined}
         tabIndex={0}
         onClick={() => !isUploading && inputRef.current?.click()}
         onKeyDown={(e) => {
@@ -120,11 +136,10 @@ export default function DocumentUpload({ onUpload }) {
           setIsDragging(false);
         }}
         onDrop={handleDrop}
-        className={`group flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-7 text-center transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#14343B]/25 ${
-          isDragging
+        className={`group flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-7 text-center transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#14343B]/25 ${isDragging
             ? 'border-[#14343B] bg-[#FCEFC7]'
             : 'border-[#DDE2DC] bg-[#FCEFC7]/45 hover:border-[#14343B]/60 hover:bg-[#FCEFC7]/75'
-        }`}
+          }`}
       >
         <input
           ref={inputRef}

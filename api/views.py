@@ -7,6 +7,13 @@ from .models import Document
 from .serializers import DocumentSerializer, RegistrationSerializer, AskDocumentSerializer,RAGResponseSerializer
 from .tasks import process_document, summarize_document_task
 from .rag import ask_document
+from datetime import timedelta
+from django.utils import timezone
+from rest_framework.exceptions import APIException
+from .models import WorkerHeartbeat
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 class DocumentListView(generics.ListCreateAPIView):
     serializer_class = DocumentSerializer
@@ -30,6 +37,11 @@ class DocumentListView(generics.ListCreateAPIView):
         transaction.on_commit(
             lambda: process_document.delay(document.id)
         )
+    
+    def create(self, request, *args, **kwargs):
+        if not worker_online():
+            raise WorkerOffline()
+        return super().create(request, *args, **kwargs)
 
 
 class DocumentDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -128,3 +140,22 @@ class AskDocumentView(generics.GenericAPIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
+def worker_online():
+    limit = timezone.now() - timedelta(seconds=90)
+    return WorkerHeartbeat.objects.filter(last_seen__gte=limit).exists()
+
+
+class WorkerOffline(APIException):
+    status_code = 503
+    default_detail = (
+        "Uploads are offline on this free demo. "
+        "You can still chat with processed documents."
+    )
+
+
+class WorkerStatusView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response({"online": worker_online()})
+    
