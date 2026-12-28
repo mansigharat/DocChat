@@ -1,1 +1,0 @@
-What is the main objective of this project?" returned not found, while "What are the objectives of the Spark Women Safety Application?" answered correctly.
