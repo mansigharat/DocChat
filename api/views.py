@@ -129,10 +129,12 @@ class AskDocumentView(generics.GenericAPIView):
             response_serializer = RAGResponseSerializer(data=result)
             response_serializer.is_valid(raise_exception=True)
 
-            return Response(
-                response_serializer.validated_data,
-                status=status.HTTP_200_OK
-            )
+            data = dict(response_serializer.validated_data)
+
+            if "do not contain this information" in data.get("answer", "").lower():
+                data["sources"] = []
+
+            return Response(data, status=status.HTTP_200_OK)
 
         except Exception:
             return Response(
