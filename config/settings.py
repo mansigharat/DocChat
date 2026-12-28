@@ -22,7 +22,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-SECRET_KEY = 'django-insecure-%!^=n@zg8+!aodyc7fq$jfvc)eblc@jcq*l5gq3hxoc5_4_cy2'
+SECRET_KEY = os.environ["SECRET_KEY"]
 
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
