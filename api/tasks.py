@@ -6,6 +6,13 @@ from .llm_service import summarize_document
 from api.ingestion import ingest_document
 from pathlib import Path
 from docx import Document as DocxDocument
+import threading
+import time
+from celery.signals import worker_ready
+from django.db import close_old_connections
+from django.utils import timezone
+
+from .models import WorkerHeartbeat
 
 def extract_document_text(file):
     extension = Path(file.name).suffix.lower()
@@ -119,3 +126,20 @@ def summarize_document_task(document_id):
         )
 
         raise RuntimeError(f"Summarization failed: {e}") from e
+
+
+def _beat():
+    while True:
+        try:
+            close_old_connections()
+            WorkerHeartbeat.objects.update_or_create(
+                pk=1, defaults={"last_seen": timezone.now()}
+            )
+        except Exception as error:
+            print("Heartbeat failed:", error)
+        time.sleep(30)
+
+
+@worker_ready.connect
+def start_heartbeat(**kwargs):
+    threading.Thread(target=_beat, daemon=True).start()

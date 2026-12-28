@@ -107,3 +107,5 @@ class Chunk(models.Model):
     def __str__(self):
         return f"Chunk {self.chunk_index} - Document {self.document_id}"
 
+class WorkerHeartbeat(models.Model):
+    last_seen = models.DateTimeField()
