@@ -67,9 +67,12 @@ export function useDocuments() {
       return;
     }
 
+    let attempts = 0;
     pollingRef.current = setInterval(() => {
+      attempts += 1;
+      if (attempts >= 24) clearInterval(pollingRef.current); // stop after 2 min
       fetchDocuments({ silent: true });
-    }, 3500);
+    }, 5000);
 
     return () => {
       if (pollingRef.current) {

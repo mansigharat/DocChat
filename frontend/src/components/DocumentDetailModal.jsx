@@ -49,8 +49,12 @@ export default function DocumentDetailModal({
     if (!document || summaryData?.summary_status !== 'processing') {
       return;
     }
+    let attempts = 0;
 
     const timer = setInterval(async () => {
+      attempts += 1;
+      if (attempts >= 24) clearInterval(timer);
+
       try {
         const latest = await getDocumentSummary(document.id);
         setSummaryData(latest);
@@ -59,7 +63,8 @@ export default function DocumentDetailModal({
         }
       } catch {
       }
-    }, 3000);
+    }, 5000);
+  
 
     return () => clearInterval(timer);
   }, [document, summaryData?.summary_status, onDocumentUpdated]);
