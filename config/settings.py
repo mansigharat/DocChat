@@ -237,7 +237,7 @@ REST_FRAMEWORK = {
 
     'DEFAULT_THROTTLE_RATES': {
         'anon': '20/hour',
-        'user': '100/hour',
+        'user': '500/hour',
     },
 }
 
