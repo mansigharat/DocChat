@@ -1,4 +1,5 @@
 from django.db import transaction
+from .permissions import NotDemoUser
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -17,7 +18,7 @@ from rest_framework.views import APIView
 
 class DocumentListView(generics.ListCreateAPIView):
     serializer_class = DocumentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, NotDemoUser]
     parser_classes = [MultiPartParser, FormParser]
 
     filterset_fields = {
@@ -46,7 +47,7 @@ class DocumentListView(generics.ListCreateAPIView):
 
 class DocumentDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = DocumentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, NotDemoUser]
 
     def get_queryset(self):
         return Document.objects.filter(owner=self.request.user)
@@ -54,7 +55,7 @@ class DocumentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
 class SummarizeDocumentView(generics.GenericAPIView):
     serializer_class = DocumentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, NotDemoUser]
 
     def get_queryset(self):
         return Document.objects.filter(owner=self.request.user)
