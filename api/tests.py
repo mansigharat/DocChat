@@ -1,7 +1,8 @@
 from rest_framework.test import APITestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework import status
-
+from unittest import TestCase
+from unittest.mock import patch, MagicMock
 from .models import User, Document
 
 
@@ -158,3 +159,63 @@ class DocumentAPITests(APITestCase):
         self.assertTrue(
             Document.objects.filter(id=self.document_b.id).exists()
         )
+
+class IngestionUnitTests(TestCase):
+
+    def test_empty_document_raises_error(self):
+        from .ingestion import ingest_document
+
+        with self.assertRaises(ValueError):
+            ingest_document(
+                document=MagicMock(),
+                page_texts=["   "]
+            )
+
+    @patch("api.ingestion.chunk_text")
+    @patch("api.ingestion.generate_embeddings")
+    def test_mismatched_embeddings_raise_error(
+        self, mock_embeddings, mock_chunk_text
+    ):
+        from .ingestion import ingest_document
+
+        mock_chunk_text.return_value = ["chunk 1", "chunk 2"]
+        mock_embeddings.return_value = [[0.1] * 384]
+
+        with self.assertRaises(ValueError):
+            ingest_document(
+                document=MagicMock(),
+                page_texts=["Some document text"]
+            )
+
+    @patch("api.ingestion.Chunk")
+    @patch("api.ingestion.transaction.atomic")
+    @patch("api.ingestion.generate_embeddings")
+    @patch("api.ingestion.chunk_text")
+    def test_valid_chunks_are_inserted(
+        self, mock_chunk_text, mock_embeddings,
+        mock_atomic, mock_chunk
+    ):
+        from .ingestion import ingest_document
+
+        mock_chunk_text.return_value = ["chunk 1", "chunk 2"]
+        mock_embeddings.return_value = [
+            [0.1] * 384,
+            [0.2] * 384
+        ]
+
+        document = MagicMock()
+
+        result = ingest_document(
+            document=document,
+            page_texts=["Some document text"]
+        )
+
+        self.assertEqual(result, 2)
+
+        mock_chunk.objects.filter.assert_called_once_with(
+            document=document
+        )
+        mock_chunk.objects.filter.return_value.delete.assert_called_once()
+        mock_chunk.objects.bulk_create.assert_called_once()
+        mock_atomic.assert_called_once()
+        

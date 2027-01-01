@@ -16,7 +16,7 @@ from ragas.metrics.collections import Faithfulness
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DATASET_PATH = BASE_DIR / "evaluation" / "dataset.json"
-RESULTS_PATH = BASE_DIR / "evaluation" / "faithfulness_results.json"
+RESULTS_PATH = BASE_DIR / "evaluation" / "faithfulness_top5_results.json"
 
 sys.path.insert(0, str(BASE_DIR))
 
@@ -26,9 +26,19 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 django.setup()
 
-
 from api.models import Document
 from api.rag import ask_document
+
+with open(DATASET_PATH, "r", encoding="utf-8") as file:
+    dataset = json.load(file)
+
+print("Total questions:", len(dataset))
+
+if RESULTS_PATH.exists():
+    with open(RESULTS_PATH, "r", encoding="utf-8") as file:
+        saved_results = json.load(file)
+else:
+    saved_results = []
 
 
 client = OpenAI(
@@ -45,81 +55,39 @@ evaluator_llm = llm_factory(
 
 faithfulness = Faithfulness(llm=evaluator_llm)
 
+document = Document.objects.get(
+    id=6,
+    status=Document.Status.READY
+)
 
-with open(DATASET_PATH, "r", encoding="utf-8") as file:
-    dataset = json.load(file)
-
-print("Total questions:", len(dataset))
-
-
-with open(RESULTS_PATH, "r", encoding="utf-8") as file:
-    saved_results = json.load(file)
-
-completed_indices = {
-    item["index"] for item in saved_results
-}
-
-print("Already evaluated:", len(completed_indices))
-print("Remaining:", len(dataset) - len(completed_indices))
-
-
-document = Document.objects.get(id=6)
-
-print("\nDocument loaded:")
-print(document.title)
+print("\nDocument loaded:", document.title)
 
 
 def save_checkpoint(results):
-
     with open(RESULTS_PATH, "w", encoding="utf-8") as file:
         json.dump(results, file, indent=4)
 
 
 async def evaluate_all_questions():
 
+    total_questions = len(dataset)
+
     for index, item in enumerate(dataset, start=1):
 
-        if index in completed_indices:
-            print(f"\nSkipping {index}/{len(dataset)} - Already evaluated")
+        # Skip questions already evaluated
+        if any(r["index"] == index for r in saved_results):
             continue
 
         question = item["question"]
 
-        print(f"\nEvaluating {index}/{len(dataset)}")
+        print(f"\nEvaluating Question {index}/{total_questions}")
         print("Question:", question)
 
-        for attempt in range(3):
-
-            try:
-                rag_result = await sync_to_async(ask_document)(
-                    question=question,
-                    document=document
-                )
-                break
-
-            except Exception as error:
-
-                error_message = str(error).lower()
-
-                if "429" not in error_message:
-                    raise
-
-                if "requests per day" in error_message:
-                    print("Daily Groq quota exceeded.")
-                    print("Stopping evaluation. Checkpoint is preserved.")
-                    raise
-
-                if attempt == 2:
-                    raise
-
-                wait_time = 60 * (attempt + 1)
-
-                print(
-                    f"Rate limit reached during answer generation. "
-                    f"Retrying in {wait_time} seconds..."
-                )
-
-                await asyncio.sleep(wait_time)
+        # Generate answer using DocChat RAG
+        rag_result = await sync_to_async(ask_document)(
+            question=question,
+            document=document
+        )
 
         answer = rag_result["answer"]
 
@@ -129,71 +97,32 @@ async def evaluate_all_questions():
         ]
 
         if not contexts:
-            print("No contexts retrieved. Skipping.")
-            continue
-
-        for attempt in range(3):
-
-            try:
-                result = await faithfulness.ascore(
-                    user_input=question,
-                    response=answer,
-                    retrieved_contexts=contexts
-                )
-                break
-
-            except Exception as error:
-
-                error_message = str(error).lower()
-
-                if "429" not in error_message:
-                    raise
-
-                if "requests per day" in error_message:
-                    print("Daily Groq quota exceeded.")
-                    print("Stopping evaluation. Checkpoint is preserved.")
-                    raise
-
-                if attempt == 2:
-                    raise
-
-                wait_time = 60 * (attempt + 1)
-
-                print(
-                    f"Rate limit reached during faithfulness evaluation. "
-                    f"Retrying in {wait_time} seconds..."
-                )
-
-                await asyncio.sleep(wait_time)
-
-        score = result.value
+            score = 0.0
+        else:
+            result = await faithfulness.ascore(
+                user_input=question,
+                response=answer,
+                retrieved_contexts=contexts
+            )
+            score = result.value
 
         saved_results.append({
             "index": index,
             "question": question,
+            "answer": answer,
+            "contexts": contexts,
             "score": score
         })
 
         save_checkpoint(saved_results)
 
-        completed_indices.add(index)
-
         print("Faithfulness Score:", score)
-        print("Checkpoint saved!")
 
-    if saved_results:
+    average = sum(r["score"] for r in saved_results) / len(saved_results)
 
-        scores = [
-            item["score"]
-            for item in saved_results
-        ]
-
-        average_score = sum(scores) / len(scores)
-
-        print("\n--------------------------")
-        print("Evaluation completed!")
-        print("Evaluated questions:", len(scores))
-        print("Average Faithfulness:", round(average_score, 4))
+    print("\n========== FINAL FAITHFULNESS RESULT ==========")
+    print("Evaluated questions:", len(saved_results))
+    print("Average Faithfulness:", round(average, 4))
 
 
 if __name__ == "__main__":

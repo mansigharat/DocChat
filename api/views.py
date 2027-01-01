@@ -1,6 +1,7 @@
 from django.db import transaction
 from .permissions import NotDemoUser
 from rest_framework import generics, status
+import logging
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -12,9 +13,9 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework.exceptions import APIException
 from .models import WorkerHeartbeat
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
 from rest_framework.views import APIView
+
+logger = logging.getLogger(__name__)
 
 class DocumentListView(generics.ListCreateAPIView):
     serializer_class = DocumentSerializer
@@ -62,6 +63,11 @@ class SummarizeDocumentView(generics.GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         document = self.get_object()
+        if document.status != Document.Status.READY:
+            return Response(
+        {"message": "Document is not ready for summarization."},
+        status=status.HTTP_409_CONFLICT
+    )
 
         return Response({
             "summary": document.summary,
@@ -138,6 +144,8 @@ class AskDocumentView(generics.GenericAPIView):
             return Response(data, status=status.HTTP_200_OK)
 
         except Exception:
+            logger.exception("Failed to generate answer for document %s", document.id)
+
             return Response(
                 {"error": "Unable to generate an answer. Please try again."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR

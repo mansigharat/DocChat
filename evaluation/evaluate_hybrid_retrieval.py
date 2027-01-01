@@ -30,12 +30,9 @@ dataset_path = Path(__file__).with_name("dataset.json")
 with open(dataset_path, "r", encoding="utf-8") as file:
     dataset = json.load(file)
 
-document = Document.objects.get(
-    title__icontains="Django_ORM_Notes"
-)
+document = Document.objects.get(id=6, status=Document.Status.READY)
 
-
-def evaluate(method_name, retrieval_function):
+def evaluate(method_name, retrieval_function, top_k):
 
     total_hits = 0
     total_recall = 0
@@ -49,7 +46,7 @@ def evaluate(method_name, retrieval_function):
         retrieved_chunks = retrieval_function(
             query=question,
             document=document,
-            top_k=TOP_K
+            top_k=top_k
         )
 
         retrieved_pages = [
@@ -83,33 +80,20 @@ def evaluate(method_name, retrieval_function):
     count = len(dataset)
 
     print(f"\n========== {method_name} ==========")
-    print(f"Hit Rate@{TOP_K}: {total_hits / count:.2f}")
-    print(f"Recall@{TOP_K}: {total_recall / count:.2f}")
-    print(f"MRR@{TOP_K}: {total_mrr / count:.2f}")
+    print(f"Hit Rate@{top_k}: {total_hits / count:.2f}")
+    print(f"Recall@{top_k}: {total_recall / count:.2f}")
+    print(f"MRR@{top_k}: {total_mrr / count:.2f}")
 
 
-
-for lambda_value in [0.3, 0.5, 0.7, 0.9]:
+for top_k in [3, 5]:
 
     evaluate(
-        f"VECTOR + MMR lambda={lambda_value}",
-        lambda query, document, top_k: retrieve_chunks(
+        f"HYBRID SEARCH TOP_K={top_k}",
+        lambda query, document, top_k: hybrid_retrieve_chunks(
             query=query,
             document=document,
             top_k=top_k,
-            fetch_k=FETCH_K,
-            lambda_param=lambda_value
-        )
+            fetch_k=FETCH_K
+        ),
+        top_k
     )
-
-
-
-evaluate(
-    "HYBRID SEARCH (VECTOR + KEYWORD + RRF)",
-    lambda query, document, top_k: hybrid_retrieve_chunks(
-        query=query,
-        document=document,
-        top_k=top_k,
-        fetch_k=FETCH_K
-    )
-)

@@ -1,3 +1,5 @@
+
+from django.db import transaction
 from api.models import Chunk
 from api.chunking import chunk_text
 from api.embeddings import generate_embeddings
@@ -26,12 +28,15 @@ def ingest_document(document, page_texts):
     texts = [item["content"] for item in chunk_data]
     embeddings = generate_embeddings(texts)
 
-    Chunk.objects.filter(document=document).delete()
+    if len(embeddings) != len(chunk_data):
+        raise ValueError(
+            "Number of embeddings does not match number of chunks."
+        )
 
     chunk_objects = []
 
     for index, (item, embedding) in enumerate(zip(chunk_data, embeddings)):
-        
+
         chunk_objects.append(
             Chunk(
                 document=document,
@@ -42,6 +47,10 @@ def ingest_document(document, page_texts):
             )
         )
 
-    Chunk.objects.bulk_create(chunk_objects)
+    with transaction.atomic():
+
+        Chunk.objects.filter(document=document).delete()
+
+        Chunk.objects.bulk_create(chunk_objects)
 
     return len(chunk_objects)

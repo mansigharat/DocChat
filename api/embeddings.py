@@ -6,7 +6,7 @@ _onnx = None
 
 
 def get_model():
-    # Still used by chunking.py on your laptop
+    
     global _model
     if _model is None:
         from sentence_transformers import SentenceTransformer

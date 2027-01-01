@@ -1,8 +1,7 @@
 from api.retrieval import hybrid_retrieve_chunks
 from api.llm_service import generate_rag_answer
 
-
-def ask_document(question: str, document=None, top_k=3,max_retries=2):
+def ask_document(question: str, document=None, top_k=5, max_retries=2):
 
     chunks = hybrid_retrieve_chunks(
     query=question,

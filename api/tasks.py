@@ -1,5 +1,6 @@
 from celery import shared_task
 from pypdf import PdfReader
+import logging
 from django.core.exceptions import ObjectDoesNotExist
 from .models import Document
 from .llm_service import summarize_document
@@ -13,6 +14,7 @@ from django.db import close_old_connections
 from django.utils import timezone
 
 from .models import WorkerHeartbeat
+
 
 def extract_document_text(file):
     extension = Path(file.name).suffix.lower()
@@ -34,13 +36,26 @@ def extract_document_text(file):
         elif extension == ".docx":
             doc = DocxDocument(file_obj)
 
-            paragraphs = [
-                paragraph.text
-                for paragraph in doc.paragraphs
-                if paragraph.text.strip()
-            ]
+            content_parts = []
 
-            page_texts = ["\n".join(paragraphs)]
+            # Extract paragraphs
+            for paragraph in doc.paragraphs:
+                if paragraph.text.strip():
+                    content_parts.append(paragraph.text)
+
+            # Extract tables
+            for table in doc.tables:
+                for row in table.rows:
+                    row_text = [
+                        cell.text.strip()
+                        for cell in row.cells
+                        if cell.text.strip()
+                    ]
+
+                    if row_text:
+                        content_parts.append(" | ".join(row_text))
+
+            page_texts = ["\n".join(content_parts)]
 
         else:
             raise ValueError("Unsupported document format.")
@@ -49,6 +64,7 @@ def extract_document_text(file):
         raise ValueError("Document contains no extractable text.")
 
     return page_texts
+
 
 
 @shared_task
@@ -79,15 +95,15 @@ def process_document(document_id):
         Document.objects.filter(id=document_id).update(
             status=Document.Status.FAILED
         )
-        raise e
+        raise 
 
 
 @shared_task
 def summarize_document_task(document_id):
 
-    document = Document.objects.get(id=document_id)
-
     try:
+
+        document = Document.objects.get(id=document_id)
         text = document.extracted_text
 
         if not text or not text.strip():
@@ -127,6 +143,7 @@ def summarize_document_task(document_id):
 
         raise RuntimeError(f"Summarization failed: {e}") from e
 
+logger = logging.getLogger(__name__)
 
 def _beat():
     while True:
@@ -136,7 +153,7 @@ def _beat():
                 pk=1, defaults={"last_seen": timezone.now()}
             )
         except Exception as error:
-            print("Heartbeat failed:", error)
+            logger.exception("Heartbeat failed")
         time.sleep(30)
 
 
