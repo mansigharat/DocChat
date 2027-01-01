@@ -1,7 +1,7 @@
 from rest_framework.test import APITestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rest_framework import status
-from unittest import TestCase
+from django.test import TestCase
 from unittest.mock import patch, MagicMock
 from .models import User, Document
 
@@ -44,7 +44,7 @@ class DocumentAPITests(APITestCase):
 
         self.assertEqual(
             response.status_code,
-            status.HTTP_403_FORBIDDEN
+            status.HTTP_401_UNAUTHORIZED
         )
 
     def test_user_can_only_see_own_documents(self):
@@ -57,12 +57,15 @@ class DocumentAPITests(APITestCase):
             status.HTTP_200_OK
         )
 
-        returned_ids = [document['id'] for document in response.data]
-
+        returned_ids = [
+            document['id']
+            for document in response.data['results']
+        ]
         self.assertIn(self.document_a.id, returned_ids)
         self.assertNotIn(self.document_b.id, returned_ids)
 
-    def test_create_document_assigns_logged_in_user_as_owner(self):
+    @patch("api.views.worker_online", return_value=True)
+    def test_create_document_assigns_logged_in_user_as_owner(self, mock_worker):
         self.client.force_authenticate(user=self.user_a)
 
         file = SimpleUploadedFile(
@@ -218,4 +221,115 @@ class IngestionUnitTests(TestCase):
         mock_chunk.objects.filter.return_value.delete.assert_called_once()
         mock_chunk.objects.bulk_create.assert_called_once()
         mock_atomic.assert_called_once()
-        
+
+class DocumentTaskTests(TestCase):
+
+    @patch("api.tasks.extract_document_text")
+    def test_document_processing_failure_sets_failed_status(
+        self, mock_extract
+    ):
+        from api.tasks import process_document
+
+        document = Document.objects.create(
+            title="Failure Test Document",
+            owner=User.objects.create_user(
+                username="task_failure_test_user",
+                password="test12345"
+            ),
+            file=SimpleUploadedFile(
+                "failure.txt",
+                b"Test content",
+                content_type="text/plain"
+            )
+        )
+
+        mock_extract.side_effect = ValueError(
+            "Document extraction failed"
+        )
+
+        with self.assertRaises(ValueError):
+            process_document(document.id)
+
+        document.refresh_from_db()
+
+        self.assertEqual(
+            document.status,
+            Document.Status.FAILED
+        )
+
+    
+class DocumentTaskTests(TestCase):
+
+    @patch("api.tasks.extract_document_text")
+    def test_document_processing_failure_sets_failed_status(
+        self, mock_extract
+    ):
+        from api.tasks import process_document
+
+        owner, _ = User.objects.get_or_create(
+            username="task_failure_test_user"
+        )
+
+        document = Document.objects.create(
+            title="Failure Test Document",
+            owner=owner,
+            file=SimpleUploadedFile(
+                "failure.txt",
+                b"Test content",
+                content_type="text/plain"
+            )
+        )
+
+        mock_extract.side_effect = ValueError(
+            "Document extraction failed"
+        )
+
+        with self.assertRaises(ValueError):
+            process_document(document.id)
+
+        document.refresh_from_db()
+
+        self.assertEqual(
+            document.status,
+            Document.Status.FAILED
+        )
+
+    @patch("api.tasks.summarize_document")
+    def test_summarization_failure_sets_failed_status(
+        self, mock_summarize
+    ):
+        from api.tasks import summarize_document_task
+
+        owner, _ = User.objects.get_or_create(
+            username="summary_test_user"
+        )
+
+        document = Document.objects.create(
+            title="Summary Failure Test",
+            owner=owner,
+            file=SimpleUploadedFile(
+                "summary_failure.txt",
+                b"Test content",
+                content_type="text/plain"
+            ),
+            extracted_text="Some document text"
+        )
+
+        mock_summarize.side_effect = ValueError(
+            "LLM summarization failed"
+        )
+
+        with self.assertRaises(RuntimeError):
+            summarize_document_task(document.id)
+
+        document.refresh_from_db()
+
+        self.assertEqual(
+            document.summary_status,
+            "failed"
+        )
+
+        self.assertEqual(
+            document.summary_error,
+            "LLM summarization failed"
+        )

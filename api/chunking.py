@@ -1,19 +1,15 @@
-from api.embeddings import get_model
+from api.embeddings import get_tokenizer
 
 def chunk_text(text, chunk_size=200, overlap=30):
 
     if not text:
         return []
 
-    model = get_model()
+    tokenizer = get_tokenizer()
 
-    encoding = model.tokenizer(
-        text,
-        add_special_tokens=False,
-        return_offsets_mapping=True
-    )
+    encoding = tokenizer.encode(text, add_special_tokens=False)
 
-    offsets = encoding["offset_mapping"]
+    offsets = encoding.offsets
 
     chunks = []
     start = 0

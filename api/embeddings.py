@@ -3,6 +3,7 @@ import numpy as np
 REPO = "sentence-transformers/all-MiniLM-L6-v2"
 _model = None
 _onnx = None
+_chunk_tokenizer = None
 
 
 def get_model():
@@ -54,3 +55,16 @@ def generate_embeddings(texts):
         results.extend(pooled.tolist())
 
     return results[0] if single else results
+
+def get_tokenizer():
+    """Tokenizer for chunking: no truncation or padding."""
+    global _chunk_tokenizer
+    if _chunk_tokenizer is None:
+        from huggingface_hub import hf_hub_download
+        from tokenizers import Tokenizer
+
+        tokenizer = Tokenizer.from_file(hf_hub_download(REPO, "tokenizer.json"))
+        tokenizer.no_truncation()  # the file may enable it by default
+        tokenizer.no_padding()
+        _chunk_tokenizer = tokenizer
+    return _chunk_tokenizer

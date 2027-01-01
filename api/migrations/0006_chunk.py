@@ -1,4 +1,4 @@
-
+from pgvector.django import VectorExtension
 import django.db.models.deletion
 import pgvector.django.vector
 from django.db import migrations, models
@@ -11,6 +11,7 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        VectorExtension(),
         migrations.CreateModel(
             name='Chunk',
             fields=[

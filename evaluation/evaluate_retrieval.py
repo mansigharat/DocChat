@@ -1,3 +1,4 @@
+
 import os
 import sys
 import json
@@ -15,10 +16,10 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 import django
 django.setup()
 
-from pgvector.django import CosineDistance
 from api.models import Document, Chunk
 from api.embeddings import generate_embeddings
 from api.retrieval import retrieve_chunks
+from pgvector.django import CosineDistance
 
 
 TOP_K = 3
@@ -28,9 +29,34 @@ dataset_path = Path(__file__).with_name("dataset.json")
 with open(dataset_path, "r", encoding="utf-8") as file:
     dataset = json.load(file)
 
-document = Document.objects.get(
+
+# Find matching documents
+documents = Document.objects.filter(
     title__icontains="Django_ORM_Notes"
 )
+
+print("\n========== MATCHING DOCUMENTS ==========")
+
+for doc in documents:
+    print(
+        f"ID: {doc.id} | "
+        f"Title: {doc.title} | "
+        f"Owner: {doc.owner}"
+    )
+
+if not documents.exists():
+    raise ValueError("No matching Django_ORM_Notes document found.")
+
+# IMPORTANT:
+# Set this to the ID of the correct evaluation document
+DOCUMENT_ID = 6
+
+if DOCUMENT_ID is None:
+    raise ValueError(
+        "Please set DOCUMENT_ID after inspecting the matching documents."
+    )
+
+document = documents.get(id=DOCUMENT_ID)
 
 
 def retrieve_similarity(query, document, top_k=3):
@@ -93,13 +119,14 @@ def evaluate(method_name, retrieval_function):
 
     count = len(dataset)
 
+    if count == 0:
+        raise ValueError("Evaluation dataset is empty.")
+
     print(f"\n========== {method_name} ==========")
     print(f"Hit Rate@{TOP_K}: {total_hits / count:.2f}")
     print(f"Recall@{TOP_K}: {total_recall / count:.2f}")
     print(f"MRR@{TOP_K}: {total_mrr / count:.2f}")
 
-
-evaluate("SIMILARITY SEARCH", retrieve_similarity)
 
 evaluate("SIMILARITY SEARCH", retrieve_similarity)
 

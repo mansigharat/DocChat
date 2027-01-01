@@ -1,0 +1,23 @@
+[35mfrontend/src/hooks/useDocuments.js[m[36m:[m[32m7[m[36m:[m  [1;31muploadDocument[m,
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m8[m[36m-[m} from '../services/documentService';
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m9[m[36m-[mimport { extractErrorMessage } from '../utils/formatters';
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m10[m[36m-[m
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m11[m[36m-[mexport function useDocuments() {
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m12[m[36m-[m  const [documents, setDocuments] = useState([]);
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m13[m[36m-[m  const [selectedDocumentId, setSelectedDocumentId] = useState(null);
+[36m--[m
+[35mfrontend/src/hooks/useDocuments.js[m[36m:[m[32m86[m[36m:[m    const created = await [1;31muploadDocument[m({ title, file, onUploadProgress });
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m87[m[36m-[m    if (file?.size != null) {
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m88[m[36m-[m      setLocalSizes((prev) => ({ ...prev, [created.id]: file.size }));
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m89[m[36m-[m    }
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m90[m[36m-[m    setDocuments((prev) => [created, ...prev]);
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m91[m[36m-[m    setSelectedDocumentId(created.id);
+[35mfrontend/src/hooks/useDocuments.js[m[36m-[m[32m92[m[36m-[m    return created;
+[36m--[m
+[35mfrontend/src/services/documentService.js[m[36m:[m[32m38[m[36m:[mexport async function [1;31muploadDocument[m({ title, file, onUploadProgress }) {
+[35mfrontend/src/services/documentService.js[m[36m-[m[32m39[m[36m-[m  const formData = new FormData();
+[35mfrontend/src/services/documentService.js[m[36m-[m[32m40[m[36m-[m  formData.append('title', title);
+[35mfrontend/src/services/documentService.js[m[36m-[m[32m41[m[36m-[m  formData.append('file', file);
+[35mfrontend/src/services/documentService.js[m[36m-[m[32m42[m[36m-[m
+[35mfrontend/src/services/documentService.js[m[36m-[m[32m43[m[36m-[m  const response = await api.post('/api/documents/', formData, {
+[35mfrontend/src/services/documentService.js[m[36m-[m[32m44[m[36m-[m    headers: {

@@ -97,13 +97,14 @@ def process_document(document_id):
         )
         raise 
 
-
 @shared_task
 def summarize_document_task(document_id):
+    try:
+        document = Document.objects.get(id=document_id)
+    except Document.DoesNotExist:
+        return f"Document {document_id} does not exist."
 
     try:
-
-        document = Document.objects.get(id=document_id)
         text = document.extracted_text
 
         if not text or not text.strip():
@@ -111,35 +112,23 @@ def summarize_document_task(document_id):
 
         document.summary_status = "processing"
         document.summary_error = ""
-
-        document.save(
-            update_fields=["summary_status", "summary_error"]
-        )
+        document.save(update_fields=["summary_status", "summary_error"])
 
         result = summarize_document(text)
 
         document.summary = result.model_dump()
         document.summary_status = "completed"
         document.summary_error = ""
-
         document.save(
-            update_fields=[
-                "summary",
-                "summary_status",
-                "summary_error"
-            ]
+            update_fields=["summary", "summary_status", "summary_error"]
         )
 
         return "Summary generated successfully"
 
     except Exception as e:
-
         document.summary_status = "failed"
         document.summary_error = str(e)
-
-        document.save(
-            update_fields=["summary_status", "summary_error"]
-        )
+        document.save(update_fields=["summary_status", "summary_error"])
 
         raise RuntimeError(f"Summarization failed: {e}") from e
 
@@ -149,11 +138,18 @@ def _beat():
     while True:
         try:
             close_old_connections()
+
             WorkerHeartbeat.objects.update_or_create(
-                pk=1, defaults={"last_seen": timezone.now()}
+                pk=1,
+                defaults={"last_seen": timezone.now()}
             )
-        except Exception as error:
+
+        except Exception:
             logger.exception("Heartbeat failed")
+
+        finally:
+            close_old_connections()
+
         time.sleep(30)
 
 
