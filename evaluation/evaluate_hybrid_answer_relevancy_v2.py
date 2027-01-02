@@ -15,7 +15,7 @@ EVAL_DIR = BASE_DIR / "evaluation"
 DATASET_PATH = EVAL_DIR / "dataset.json"
 
 RESULTS_PATH = (
-    EVAL_DIR / "hybrid_answer_relevancy_v2_results.json"
+    EVAL_DIR / "hybrid_answer_relevancy_baseline_v2.json"
 )
 
 ANSWERS_PATH = (
@@ -162,10 +162,9 @@ async def main():
             score_value = float(score.value)
 
             results.append({
+                "index": index,
                 "question": question,
-                "ground_truth": item["ground_truth"],
-                "answer": answer,
-                "answer_relevancy": score_value
+                "score": score_value
             })
 
             save_json(RESULTS_PATH, results)

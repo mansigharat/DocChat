@@ -1,0 +1,22 @@
+[
+    {
+        "index": 1,
+        "question": "What is Django ORM?",
+        "score": 0.9999999999999126
+    },
+    {
+        "index": 2,
+        "question": "How do Django models map to database concepts?",
+        "score": 0.6857488144429809
+    },
+    {
+        "index": 3,
+        "question": "Why should you use the Django ORM?",
+        "score": 0.437067899707867
+    },
+    {
+        "index": 4,
+        "question": "What is the basic workflow for using Django ORM?",
+        "score": 0.5912372733514872
+    }
+]
