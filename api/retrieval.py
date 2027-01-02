@@ -24,7 +24,8 @@ def retrieve_chunks(
     document=None,
     top_k=3,
     fetch_k=12,
-    lambda_param=0.7
+    lambda_param=0.7,
+    user=None
 ):
 
     query_embedding = np.array(
@@ -32,6 +33,9 @@ def retrieve_chunks(
     )
 
     chunks = Chunk.objects.all()
+
+    if user:
+        chunks = chunks.filter(document__owner=user)
 
     if document:
         chunks = chunks.filter(document=document)
@@ -88,11 +92,14 @@ def retrieve_chunks(
 
 
 
-def vector_search(query, document=None, fetch_k=12):
+def vector_search(query, document=None, fetch_k=12, user=None):
 
     query_embedding = generate_embeddings([query])[0]
 
     chunks = Chunk.objects.all()
+
+    if user:
+        chunks = chunks.filter(document__owner=user)
 
     if document:
         chunks = chunks.filter(document=document)
@@ -109,7 +116,7 @@ def vector_search(query, document=None, fetch_k=12):
 
 
 
-def keyword_search(query, document=None, fetch_k=12):
+def keyword_search(query, document=None, fetch_k=12, user=None):
 
     stop_words = {
         "what", "is", "the", "a", "an",
@@ -160,6 +167,9 @@ def keyword_search(query, document=None, fetch_k=12):
 
     chunks = Chunk.objects.all()
 
+    if user:
+        chunks = chunks.filter(document__owner=user)
+
     if document:
         chunks = chunks.filter(document=document)
 
@@ -182,19 +192,22 @@ def hybrid_retrieve_chunks(
     document=None,
     top_k=3,
     fetch_k=12,
-    rrf_k=60
+    rrf_k=60,
+    user=None
 ):
 
     vector_results = vector_search(
         query=query,
         document=document,
-        fetch_k=fetch_k
+        fetch_k=fetch_k,
+        user=user
     )
 
     keyword_results = keyword_search(
         query=query,
         document=document,
-        fetch_k=fetch_k
+        fetch_k=fetch_k,
+        user=user
     )
 
     rrf_scores = {}

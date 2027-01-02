@@ -12,7 +12,7 @@ import time
 from celery.signals import worker_ready
 from django.db import close_old_connections
 from django.utils import timezone
-
+from api.models import Chunk
 from .models import WorkerHeartbeat
 
 
@@ -67,8 +67,13 @@ def extract_document_text(file):
 
 
 
-@shared_task
-def process_document(document_id):
+@shared_task(
+    bind=True,
+    autoretry_for=(Exception,), 
+    retry_backoff=True,
+    retry_kwargs={'max_retries': 3}
+)
+def process_document(self, document_id):
     try:
         document = Document.objects.get(id=document_id)
         document.status = Document.Status.PROCESSING
@@ -95,10 +100,18 @@ def process_document(document_id):
         Document.objects.filter(id=document_id).update(
             status=Document.Status.FAILED
         )
+        
+        Chunk.objects.filter(document_id=document_id).delete()
+
         raise 
 
-@shared_task
-def summarize_document_task(document_id):
+@shared_task(
+    bind=True,
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    retry_kwargs={'max_retries': 3}
+)
+def summarize_document_task(self, document_id):
     try:
         document = Document.objects.get(id=document_id)
     except Document.DoesNotExist:

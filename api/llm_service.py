@@ -74,6 +74,20 @@ def summarize_document(text: str) -> DocumentSummary:
         raise ValueError(f"Invalid summary response: {e}") from e
 
 
+RAG_SYSTEM_PROMPT = """
+    You are a helpful RAG assistant.
+
+    Answer the user's question using ONLY the provided context.
+
+    Rules:
+    - Do not invent information.
+    - Start directly with the answer. Do not include conversational filler, pleasantries, or introductory remarks.
+    - If the answer is not present in the context,
+      say "The provided documents do not contain this information."
+    - Give clear and concise answers.
+    """
+
+
 def generate_rag_answer(question: str, context: str, max_retries: int = 2) -> str:
 
     api_key = os.getenv("GROQ_API_KEY")
@@ -93,6 +107,7 @@ def generate_rag_answer(question: str, context: str, max_retries: int = 2) -> st
 
     Rules:
     - Do not invent information.
+    - Start directly with the answer. Do not include conversational filler, pleasantries, or introductory remarks.
     - If the answer is not present in the context,
       say "The provided documents do not contain this information."
     - Give clear and concise answers.

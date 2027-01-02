@@ -222,7 +222,7 @@ class IngestionUnitTests(TestCase):
         mock_chunk.objects.bulk_create.assert_called_once()
         mock_atomic.assert_called_once()
 
-class DocumentTaskTests(TestCase):
+class DocumentTaskProcessingTests(TestCase):
 
     @patch("api.tasks.extract_document_text")
     def test_document_processing_failure_sets_failed_status(

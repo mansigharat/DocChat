@@ -130,7 +130,8 @@ class AskDocumentView(generics.GenericAPIView):
             result = ask_document(
                 question=serializer.validated_data["question"],
                 document=document,
-                top_k=serializer.validated_data["top_k"]
+                top_k=serializer.validated_data["top_k"],
+                user=request.user
             )
 
             response_serializer = RAGResponseSerializer(data=result)
